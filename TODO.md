@@ -13,7 +13,7 @@ Mémoire du projet entre les sessions. Note de cadrage : https://claude.ai/artif
 - RMM officiel, consultable à la main : `https://www.bom.gov.au/clim_data/IDCKGEM000/rmm.74toRealtime.txt`. L'ancienne adresse (`/climate/mjo/graphics/`) s'arrête en février 2024.
 
 ## Paliers
-- [ ] 0. Fondation : téléchargement quotidien en service ; reste à activer GitHub Pages
+- [x] 0. Fondation : calcul quotidien et page https://meteopedagogie.github.io/MJO/
 - [x] 0 bis. Recalcul du RMM
 - [ ] 0 ter. Réduire le retard : analyses rapides pour les derniers jours (CEPMMT ou NOAA)
 - [ ] 1. Observation : diagramme de phase des 40 derniers jours, amplitude, visuels pour X
