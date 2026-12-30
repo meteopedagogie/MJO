@@ -1,0 +1,28 @@
+name: Extraction de l'historique
+on:
+  push:
+    branches: [recalcul-rmm]
+    paths: ["src/extraire.py", ".github/workflows/extraction.yml"]
+permissions:
+  contents: read
+jobs:
+  extraire:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {nom: olr, commande: "olr"}
+          - {nom: historique, commande: "vents_historiques"}
+          - {nom: controle, commande: "vents_recents 2022-12-01 2022-12-20"}
+          - {nom: recent, commande: "vents_recents 2026-07-01"}
+    steps:
+      - uses: actions/checkout@v7
+      - run: pip install -q numpy xarray netCDF4 zarr gcsfs dask scipy
+      - run: time python src/extraire.py ${{ matrix.commande }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.nom }}
+          path: "*.npz"
+          retention-days: 14
