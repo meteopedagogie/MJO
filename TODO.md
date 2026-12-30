@@ -5,8 +5,10 @@ Mémoire du projet entre les sessions. Note de cadrage : https://claude.ai/artif
 ## Décisions
 - Ce dépôt est réservé à la MJO. Un dépôt global pourra plus tard synthétiser les différents indices.
 - Français seul.
-- Source : `https://www.bom.gov.au/clim_data/IDCKGEM000/rmm.74toRealtime.txt`. L'ancienne adresse (`/climate/mjo/graphics/`) s'arrête en février 2024.
-- Le BoM a changé de méthode en 2014 (Wheeler et Hendon 2004, puis Gottschalck et al. 2010) et n'a pas de données du 16 mars au 31 décembre 1978.
+- Source : VPM de la NOAA (`https://psl.noaa.gov/mjo/mjoindex/vpm.1x.CORe.txt`), car le BoM répond 403 aux téléchargements automatiques. Ne pas contourner ce refus ; un accès peut être demandé au BoM.
+- Repère : RMM1 ≈ -PC1, RMM2 ≈ PC2. Vérifié sur 30 jours (14 novembre au 13 décembre 2026) : corrélation bivariée 0,96, phase identique 70 % des jours, jamais plus d'une phase d'écart, amplitude plus faible de 0,2 en moyenne.
+- Le ROMI de la NOAA a été écarté : corrélation proche de 0 avec le RMM sur la même période.
+- RMM officiel, consultable à la main : `https://www.bom.gov.au/clim_data/IDCKGEM000/rmm.74toRealtime.txt`. L'ancienne adresse (`/climate/mjo/graphics/`) s'arrête en février 2024.
 
 ## Paliers
 - [ ] 0. Fondation : code écrit ; reste à réussir la première exécution et à activer GitHub Pages

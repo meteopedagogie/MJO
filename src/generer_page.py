@@ -1,12 +1,12 @@
-"""Construit docs/index.html à partir de data/rmm.csv."""
+"""Construit docs/index.html à partir de data/vpm.csv."""
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
 
-from telecharger_rmm import lire_archive
+from telecharger_vpm import lire_archive
 
 PAGE = Path(__file__).resolve().parent.parent / "docs" / "index.html"
-RETARD_MAX = 5  # jours avant d'afficher un avertissement
+RETARD_MAX = 8  # jours avant d'afficher un avertissement
 MOIS = ("janvier février mars avril mai juin juillet août "
         "septembre octobre novembre décembre").split()
 REGIONS = {
@@ -83,14 +83,15 @@ a {{ color:var(--accent); }}
 <section>
 <h2>Les 10 derniers jours</h2>
 <div class="tableau"><table>
-<thead><tr><th>Date</th><th>Phase</th><th>Amplitude</th><th>Signal</th><th>RMM1</th><th>RMM2</th></tr></thead>
+<thead><tr><th>Date</th><th>Phase</th><th>Amplitude</th><th>Signal</th><th>Axe 1</th><th>Axe 2</th></tr></thead>
 <tbody>
 {lignes}
 </tbody>
 </table></div>
 </section>
 <footer>
-<p>Source : indice RMM du <a href="https://www.bom.gov.au/climate/mjo/">Bureau of Meteorology</a> (Australie).
+<p>Source : indice VPM de la <a href="https://psl.noaa.gov/mjo/mjoindex/">NOAA PSL</a>, présenté dans le repère du RMM
+(axes 1 et 2 équivalents à RMM1 et RMM2). Proche du RMM officiel australien, il peut en différer d’une phase.
 Page générée le {date_fr(maintenant)} à {maintenant:%H:%M} UTC. Météo Pédagogie.</p>
 </footer>
 </main>

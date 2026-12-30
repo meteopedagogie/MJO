@@ -21,15 +21,15 @@ jobs:
     permissions:
       contents: write
     outputs:
-      rmm: ${{ steps.rmm.outcome }}
+      vpm: ${{ steps.vpm.outcome }}
     steps:
       - uses: actions/checkout@v7
       - name: Tests
         run: python3 -m unittest discover tests
-      - name: Télécharger le RMM
-        id: rmm
+      - name: Télécharger le VPM
+        id: vpm
         continue-on-error: true
-        run: python3 src/telecharger_rmm.py
+        run: python3 src/telecharger_vpm.py
       - name: Générer la page
         run: python3 src/generer_page.py
       - name: Enregistrer les données
@@ -37,7 +37,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add data docs
-          git diff --cached --quiet || { git commit -m "Mise à jour quotidienne du RMM" && git push; }
+          git diff --cached --quiet || { git commit -m "Mise à jour quotidienne du VPM" && git push; }
       - uses: actions/upload-pages-artifact@v5
         with:
           path: docs
@@ -57,9 +57,9 @@ jobs:
 
   alerte:
     needs: donnees
-    if: always() && needs.donnees.outputs.rmm == 'failure'
+    if: always() && needs.donnees.outputs.vpm == 'failure'
     runs-on: ubuntu-latest
     steps:
       - run: |
-          echo "::error::Téléchargement du RMM en échec : l'archive précédente est conservée."
+          echo "::error::Téléchargement du VPM en échec : l'archive précédente est conservée."
           exit 1

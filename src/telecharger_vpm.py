@@ -1,5 +1,7 @@
-"""Télécharge le RMM officiel du BoM, le contrôle, puis met à jour data/rmm.csv.
+"""Télécharge l'indice VPM de la NOAA, le contrôle, puis met à jour data/vpm.csv.
 
+Le VPM (Velocity Potential MJO index) combine les vents à 850 et 200 hPa et le potentiel
+de vitesse à 200 hPa. Il remplace ici le RMM du BoM, qui refuse les accès automatiques (403).
 En cas d'échec, l'archive existante n'est jamais modifiée et le code de sortie est 1.
 """
 import csv
@@ -10,11 +12,10 @@ import urllib.request
 from datetime import date
 from pathlib import Path
 
-URL = "https://www.bom.gov.au/clim_data/IDCKGEM000/rmm.74toRealtime.txt"
-# L'ancienne adresse (/climate/mjo/graphics/) répond encore mais s'arrête en février 2024.
+URL = "https://psl.noaa.gov/mjo/mjoindex/vpm.1x.CORe.txt"
 AGENT = "suivi-MJO/1.0 (+https://github.com/meteopedagogie/MJO)"
-ARCHIVE = Path(__file__).resolve().parent.parent / "data" / "rmm.csv"
-MINIMUM_JOURS = 15000  # le fichier commence en juin 1974
+ARCHIVE = Path(__file__).resolve().parent.parent / "data" / "vpm.csv"
+MINIMUM_JOURS = 12000  # le fichier commence en mai 1990
 
 
 def telecharger(url=URL, essais=3, pause=20):
@@ -30,20 +31,29 @@ def telecharger(url=URL, essais=3, pause=20):
             time.sleep(pause)
 
 
+def phase_mjo(x, y):
+    """Phase 1 à 8 dans le plan (RMM1, RMM2), convention de Wheeler et Hendon (2004)."""
+    angle = math.degrees(math.atan2(y, x)) % 360
+    return int(((angle - 180) % 360) // 45) % 8 + 1
+
+
 def lire(texte):
-    """Renvoie [(date, rmm1, rmm2, phase, amplitude)], sans les jours manquants (1.E36 ou 999)."""
+    """Renvoie [(date, x, y, phase, amplitude)] dans le repère du RMM, sans les jours manquants.
+
+    Colonnes de la NOAA : année, mois, jour, heure, PC1, PC2, amplitude.
+    Repère du RMM : RMM1 ≈ -PC1 et RMM2 ≈ PC2 (signe établi par comparaison avec le BoM).
+    """
     jours = []
     for ligne in texte.splitlines():
         champs = ligne.split()
         try:
             jour = date(int(champs[0]), int(champs[1]), int(champs[2]))
-            rmm1, rmm2 = float(champs[3]), float(champs[4])
-            phase, amplitude = int(float(champs[5])), float(champs[6])
-        except (ValueError, IndexError, OverflowError):
+            pc1, pc2, amplitude = (float(c) for c in champs[4:7])
+        except (ValueError, IndexError):
             continue  # en-tête ou ligne illisible
-        if abs(rmm1) > 100 or abs(rmm2) > 100 or not 1 <= phase <= 8:
-            continue
-        jours.append((jour, rmm1, rmm2, phase, amplitude))
+        if not all(abs(v) < 10 for v in (pc1, pc2, amplitude)):
+            continue  # valeur manquante
+        jours.append((jour, -pc1, pc2, phase_mjo(-pc1, pc2), amplitude))
     return jours
 
 
@@ -56,8 +66,8 @@ def controler(jours, derniere_connue=None, minimum=MINIMUM_JOURS):
         raise ValueError(f"date dans le futur : {jours[-1][0]}")
     if derniere_connue and jours[-1][0] < derniere_connue:
         raise ValueError(f"le fichier recule : {jours[-1][0]} après {derniere_connue}")
-    for jour, rmm1, rmm2, _, amplitude in jours[-365:]:
-        if abs(math.hypot(rmm1, rmm2) - amplitude) > 0.02:
+    for jour, x, y, _, amplitude in jours[-365:]:
+        if abs(math.hypot(x, y) - amplitude) > 0.02:
             raise ValueError(f"amplitude incohérente le {jour}")
 
 
@@ -65,7 +75,7 @@ def lire_archive(chemin=ARCHIVE):
     if not chemin.exists():
         return []
     with chemin.open(encoding="utf-8", newline="") as f:
-        return [(date.fromisoformat(l["date"]), float(l["rmm1"]), float(l["rmm2"]),
+        return [(date.fromisoformat(l["date"]), float(l["rmm1_equiv"]), float(l["rmm2_equiv"]),
                  int(l["phase"]), float(l["amplitude"])) for l in csv.DictReader(f)]
 
 
@@ -74,9 +84,9 @@ def ecrire_archive(jours, chemin=ARCHIVE):
     provisoire = chemin.with_suffix(".tmp")
     with provisoire.open("w", encoding="utf-8", newline="") as f:
         sortie = csv.writer(f, lineterminator="\n")
-        sortie.writerow(["date", "rmm1", "rmm2", "phase", "amplitude"])
-        for jour, rmm1, rmm2, phase, amplitude in jours:
-            sortie.writerow([jour, f"{rmm1:.4f}", f"{rmm2:.4f}", phase, f"{amplitude:.4f}"])
+        sortie.writerow(["date", "rmm1_equiv", "rmm2_equiv", "phase", "amplitude"])
+        for jour, x, y, phase, amplitude in jours:
+            sortie.writerow([jour, f"{x:.4f}", f"{y:.4f}", phase, f"{amplitude:.4f}"])
     provisoire.replace(chemin)
 
 
