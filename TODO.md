@@ -13,11 +13,13 @@ Mémoire du projet entre les sessions. Note de cadrage : https://claude.ai/artif
 - Essayé puis écarté : VPM et ROMI de la NOAA ; vents ERA5 au quotidien (6 jours de retard).
 - Le fichier du BoM ayant servi au test a été fourni à la main ; il ne doit pas être déposé ici (redistribution non autorisée).
 - RMM officiel, consultable à la main : `https://www.bom.gov.au/clim_data/IDCKGEM000/rmm.74toRealtime.txt`. L'ancienne adresse (`/climate/mjo/graphics/`) s'arrête en février 2024.
+- Cas limites (`src/etat.py`) : « limite » entre 0,9 et 1,1 d'amplitude ; deux phases affichées à moins de 3° d'une frontière. Marges tirées de la comparaison au BoM.
+- Les PNG ne sont pas enregistrés dans le dépôt : ils sont recréés chaque jour et publiés à https://meteopedagogie.github.io/MJO/diagramme_phase.png et amplitude.png.
 
 ## Paliers (réorganisés le 30 décembre 2026)
 - [x] 0. Fondation : calcul quotidien et page https://meteopedagogie.github.io/MJO/
 - [x] 1. RMM maison : recalcul validé contre le BoM, disponible jusqu'à la veille
-- [ ] 2. Observation : diagramme de phase des 40 derniers jours, amplitude, cas limites (frontière de phase, seuil de 1), visuels pour X
+- [x] 2. Observation : diagramme de phase des 40 derniers jours, amplitude, cas limites (frontière de phase, seuil de 1), visuels pour X
 - [ ] 3. Prévisions des modèles : RMM prévu calculé avec `src/rmm.py` (GFS et GEFS, CEPMMT), moyenne et dispersion ; archiver les prévisions dès le premier jour
 - [ ] 4. Régimes de temps : fréquences après chaque phase depuis 1991, puis perspective à 2 à 3 semaines pour l'Europe
 - [ ] 5. Vérification : scores par modèle et par échéance

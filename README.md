@@ -8,6 +8,7 @@ Chaque jour, GitHub Actions télécharge l'OLR et les analyses du GFS (NOAA), re
 - `src/rmm.py` : méthode de calcul
 - `src/gfs.py` : lecture du GFS
 - `src/extraire.py` et `src/apprendre.py` : extraction de l'historique, apprentissage et test (occasionnels)
+- `src/graphiques.py` et `src/etat.py` : visuels et description en mots
 - `src/generer_page.py` : page `docs/index.html`
 - `.github/workflows/quotidien.yml` : exécution quotidienne
 - `TODO.md` : décisions et prochaines étapes

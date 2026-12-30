@@ -4,8 +4,11 @@ from datetime import date, datetime, timezone
 from pathlib import Path
 
 import numpy as np
+import tempfile
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
+import etat
+import graphiques
 import rmm
 from calculer_rmm import DECIMALES, calculer, charger_modele, lire_bande, lire_rmm
 from generer_page import construire
@@ -65,6 +68,20 @@ class TestRMM(unittest.TestCase):
         active = construire(jours[:1], datetime(2026, 12, 30, tzinfo=timezone.utc))
         self.assertIn("MJO active en phase 3", active)
         self.assertIn('class="alerte"', active)
+
+    def test_cas_limites(self):
+        self.assertEqual([etat.signal(a) for a in (0.89, 0.95, 1.05, 1.2)], ["faible", "limite", "limite", "active"])
+        c = lambda degres: (np.cos(np.radians(degres)), np.sin(np.radians(degres)))
+        self.assertEqual(etat.phases_voisines(*c(271), 3), (2, 3))
+        self.assertEqual(etat.phases_voisines(*c(269), 2), (2, 3))
+        self.assertEqual(etat.phases_voisines(*c(181), 1), (8, 1))
+        self.assertEqual(etat.phases_voisines(*c(179), 8), (8, 1))
+        self.assertEqual(etat.phases_voisines(*c(290), 3), (3,))
+
+    def test_graphiques(self):
+        with tempfile.TemporaryDirectory() as dossier:
+            graphiques.creer(lire_rmm(), Path(dossier))
+            self.assertEqual(len(list(Path(dossier).glob("*.png"))), 2)
 
 
 if __name__ == "__main__":

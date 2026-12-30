@@ -1,45 +1,30 @@
-"""Construit docs/index.html à partir de data/rmm.csv."""
+"""Construit docs/index.html et les graphiques à partir de data/rmm.csv."""
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
 
+import etat
+import graphiques
 from calculer_rmm import lire_rmm
+from etat import date_fr, nombre
 
 PAGE = Path(__file__).resolve().parent.parent / "docs" / "index.html"
 RETARD_MAX = 3  # jours avant d'afficher un avertissement
-MOIS = ("janvier février mars avril mai juin juillet août "
-        "septembre octobre novembre décembre").split()
-REGIONS = {
-    1: "hémisphère ouest et Afrique", 2: "océan Indien", 3: "océan Indien",
-    4: "continent maritime", 5: "continent maritime", 6: "Pacifique ouest",
-    7: "Pacifique ouest", 8: "hémisphère ouest et Afrique",
-}
-
-
-def date_fr(jour):
-    return f"{'1er' if jour.day == 1 else jour.day} {MOIS[jour.month - 1]} {jour.year}"
-
-
-def nombre(valeur, decimales=2):
-    return f"{valeur:.{decimales}f}".replace(".", ",").replace("-", "−")
-
 
 def construire(jours, maintenant):
-    jour, _, _, phase, amplitude, provisoire = jours[-1]
-    active = amplitude >= 1
+    jour, rmm1, rmm2, phase, amplitude, provisoire = jours[-1]
     retard = (maintenant.date() - jour).days
     alerte = (f'<p class="alerte">⚠️ Dernière donnée disponible il y a {retard} jours : '
               "la source n’a pas été mise à jour.</p>") if retard > RETARD_MAX else ""
-    if active:
-        titre = f"MJO active en phase {phase}"
-        detail = f"Convection renforcée : {REGIONS[phase]}."
-    else:
-        titre = "MJO peu active"
-        detail = (f"L’indice pointe vers la phase {phase} ({REGIONS[phase]}), "
-                  "mais le signal est trop faible pour être significatif.")
+    titre, detail = etat.titre(rmm1, rmm2, phase, amplitude), etat.detail(rmm1, rmm2, phase, amplitude)
+
+    def phase_fr(r1, r2, p, a):
+        """Phase, ou « 2-3 » près d'une frontière quand la MJO n'est pas faible."""
+        return p if etat.signal(a) == "faible" else "-".join(map(str, etat.phases_voisines(r1, r2, p)))
+
     lignes = "\n".join(
-        f"<tr><td>{date_fr(j)[:-5]}{'*' if prov else ''}</td><td>{p}</td><td>{nombre(a)}</td>"
-        f"<td>{'active' if a >= 1 else 'faible'}</td>"
+        f"<tr><td>{date_fr(j, annee=False)}{'*' if prov else ''}</td><td>{phase_fr(r1, r2, p, a)}</td><td>{nombre(a)}</td>"
+        f"<td>{etat.signal(a)}</td>"
         f"<td>{nombre(r1)}</td><td>{nombre(r2)}</td></tr>"
         for j, r1, r2, p, a, prov in reversed(jours[-10:]))
     return f"""<!DOCTYPE html>
@@ -68,7 +53,8 @@ th {{ color:var(--discret); font-weight:600; font-size:.9rem; }}
 th:first-child, td:first-child {{ text-align:left; padding-left:0; }}
 tr:last-child td {{ border-bottom:0; }}
 a {{ color:var(--accent); }}
-@media (max-width:520px) {{ section {{ padding:20px 16px; }} td, th {{ font-size:.85rem; }} th:nth-child(4), td:nth-child(4) {{ display:none; }} }}
+img {{ display:block; width:100%; height:auto; border-radius:8px; margin-bottom:12px; }}
+@media (max-width:520px) {{ section {{ padding:20px 16px; }} td, th {{ font-size:.85rem; }} th:nth-child(n+5), td:nth-child(n+5) {{ display:none; }} }}
 </style>
 </head>
 <body>
@@ -81,6 +67,15 @@ a {{ color:var(--accent); }}
 <p class="discret">Amplitude {nombre(amplitude)} (MJO active à partir de 1), {'valeur provisoire' if provisoire else 'observation'} du {date_fr(jour)}.</p>
 </section>
 <section>
+<h2>Diagramme de phase, 40 derniers jours</h2>
+<a href="diagramme_phase.png"><img src="diagramme_phase.png?{jour:%Y%m%d}" width="1200" height="1320" alt="Trajectoire de la MJO dans le diagramme de phase du RMM. {titre} le {date_fr(jour)}, amplitude {nombre(amplitude)}."></a>
+<p class="discret">Plus la courbe est loin du centre, plus la MJO est forte. Elle tourne en général dans le sens inverse des aiguilles d’une montre, de l’océan Indien vers le Pacifique.</p>
+</section>
+<section>
+<h2>Amplitude et phase</h2>
+<a href="amplitude.png"><img src="amplitude.png?{jour:%Y%m%d}" width="1600" height="900" alt="Amplitude quotidienne de la MJO sur 40 jours, avec le seuil d’activité de 1 et la phase des jours actifs."></a>
+</section>
+<section>
 <h2>Les 10 derniers jours</h2>
 <div class="tableau"><table>
 <thead><tr><th>Date</th><th>Phase</th><th>Amplitude</th><th>Signal</th><th>RMM1</th><th>RMM2</th></tr></thead>
@@ -88,7 +83,7 @@ a {{ color:var(--accent); }}
 {lignes}
 </tbody>
 </table></div>
-<p class="discret">* Valeur provisoire, révisée quand l’OLR observée est disponible (environ 4 jours).</p>
+<p class="discret">* Valeur provisoire, révisée quand l’OLR observée est disponible (environ 4 jours).<br>« Limite » : amplitude entre 0,9 et 1,1. « 2-3 » : à moins de 3° de la frontière entre deux phases.</p>
 </section>
 <footer>
 <p>Indice RMM recalculé par Météo Pédagogie selon la méthode de Wheeler et Hendon (2004). Ce n’est pas l’indice officiel
@@ -106,6 +101,7 @@ Page générée le {date_fr(maintenant)} à {maintenant:%H:%M} UTC. Météo Péd
 def main():
     jours = [(l.Index.date(), l.rmm1, l.rmm2, l.phase, l.amplitude, l.provisoire) for l in lire_rmm().itertuples()]
     PAGE.parent.mkdir(exist_ok=True)
+    graphiques.creer(lire_rmm())
     PAGE.write_text(construire(jours, datetime.now(timezone.utc)), encoding="utf-8")
     print(f"Page écrite : {PAGE}")
     return 0
