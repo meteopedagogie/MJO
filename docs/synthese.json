@@ -2,7 +2,7 @@
  "indice": "MJO",
  "auteur": "Météo Pédagogie (@MeteoPedagogie)",
  "page": "https://meteopedagogie.github.io/MJO/",
- "genere_le": "2026-12-30T18:54Z",
+ "genere_le": "2026-12-30T18:57Z",
  "observation": {
   "date": "2026-12-29",
   "titre": "MJO peu active",
@@ -417,21 +417,11 @@
   }
  },
  "regime_europe": {
-  "date": "2026-12-27",
-  "regime": "Dorsale atlantique",
-  "accord": 0.342,
+  "date": "2026-12-29",
+  "regime": "NAO+",
+  "accord": 0.357,
   "marque": true,
   "derniers_jours": [
-   {
-    "date": "2026-12-18",
-    "regime": "NAO+",
-    "accord": 0.578
-   },
-   {
-    "date": "2026-12-19",
-    "regime": "NAO+",
-    "accord": 0.229
-   },
    {
     "date": "2026-12-20",
     "regime": "NAO+",
@@ -471,6 +461,16 @@
     "date": "2026-12-27",
     "regime": "Dorsale atlantique",
     "accord": 0.342
+   },
+   {
+    "date": "2026-12-28",
+    "regime": "Dorsale atlantique",
+    "accord": 0.37
+   },
+   {
+    "date": "2026-12-29",
+    "regime": "NAO+",
+    "accord": 0.357
    }
   ]
  },
