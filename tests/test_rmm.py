@@ -59,7 +59,7 @@ class TestRMM(unittest.TestCase):
 
     def test_page(self):
         jours = [(date(2026, 12, 14), 0.8, -2.8, 3, 2.9, 0), (date(2026, 12, 24), 0.4, 0.1, 5, 0.4, 1)]
-        faible = construire(jours, datetime(2026, 12, 30, tzinfo=timezone.utc))
+        faible = construire(jours, datetime(2026, 12, 25, tzinfo=timezone.utc))
         self.assertIn("MJO peu active", faible)
         self.assertNotIn('class="alerte"', faible)
         active = construire(jours[:1], datetime(2026, 12, 30, tzinfo=timezone.utc))
