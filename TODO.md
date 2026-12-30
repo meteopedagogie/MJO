@@ -14,13 +14,12 @@ Mémoire du projet entre les sessions. Note de cadrage : https://claude.ai/artif
 - Le fichier du BoM ayant servi au test a été fourni à la main ; il ne doit pas être déposé ici (redistribution non autorisée).
 - RMM officiel, consultable à la main : `https://www.bom.gov.au/clim_data/IDCKGEM000/rmm.74toRealtime.txt`. L'ancienne adresse (`/climate/mjo/graphics/`) s'arrête en février 2024.
 
-## Paliers
+## Paliers (réorganisés le 30 décembre 2026)
 - [x] 0. Fondation : calcul quotidien et page https://meteopedagogie.github.io/MJO/
-- [x] 0 bis. Recalcul du RMM
-- [x] 0 ter. Réduire le retard : indice disponible jusqu'à la veille
-- [ ] 1. Observation : diagramme de phase des 40 derniers jours, amplitude, visuels pour X
-- [ ] 2. Synthèse des modèles : prévisions RMM de deux ou trois modèles, moyenne et dispersion
-- [ ] 3. Régimes de temps : climatologie après chaque phase, perspective à 2 à 3 semaines
-- [ ] 4. Vérification : archivage des prévisions et scores
-- [ ] 5. Compléments : OMI, VP200 (le recalcul du RMM est avancé en 0 bis)
-- [ ] 6. Auto-amélioration : corrections et pondérations adaptatives
+- [x] 1. RMM maison : recalcul validé contre le BoM, disponible jusqu'à la veille
+- [ ] 2. Observation : diagramme de phase des 40 derniers jours, amplitude, cas limites (frontière de phase, seuil de 1), visuels pour X
+- [ ] 3. Prévisions des modèles : RMM prévu calculé avec `src/rmm.py` (GFS et GEFS, CEPMMT), moyenne et dispersion ; archiver les prévisions dès le premier jour
+- [ ] 4. Régimes de temps : fréquences après chaque phase depuis 1991, puis perspective à 2 à 3 semaines pour l'Europe
+- [ ] 5. Vérification : scores par modèle et par échéance
+- [ ] 6. Auto-amélioration : corrections et pondérations adaptatives, ENSO, vortex polaire, modèle statistique
+- [ ] En option : OMI et VP200
