@@ -1,0 +1,33 @@
+name: Sources du recalcul
+on:
+  push:
+    branches: [recalcul-rmm]
+    paths: [".github/workflows/sources.yml"]
+permissions:
+  contents: read
+jobs:
+  sonder:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - run: pip install -q netCDF4 numpy
+      - name: Fraîcheur des données
+        run: |
+          python - <<'PY'
+          import json, urllib.request
+          import netCDF4
+          def essai(nom, f):
+              try: print("SONDE", nom, "|", f())
+              except Exception as e: print("SONDE", nom, "| ECHEC", type(e).__name__, str(e)[:200])
+          def olr():
+              u = "https://downloads.psl.noaa.gov/Datasets/cpc_blended_olr-2.5deg/olr.cbo-2.5deg.day.mean.nc"
+              urllib.request.urlretrieve(u, "olr.nc")
+              d = netCDF4.Dataset("olr.nc"); t = d["time"]; v = d["olr"]
+              j = netCDF4.num2date(t[:], t.units)
+              return j[0], j[-1], v.shape, "manquants, 5 derniers jours :", [int(v[i].mask.sum()) if hasattr(v[i], "mask") else 0 for i in range(-5, 0)]
+          def era5():
+              u = "https://storage.googleapis.com/gcp-public-data-arco-era5/ar/full_37-1h-0p25deg-chunk-1.zarr-v3/.zattrs"
+              return json.load(urllib.request.urlopen(u, timeout=60))
+          essai("OLR CBO (PSL)", olr)
+          essai("ERA5 public (ARCO)", era5)
+          PY
