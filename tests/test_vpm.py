@@ -42,10 +42,10 @@ class TestVPM(unittest.TestCase):
     def test_page(self):
         faible = construire(self.jours, datetime(2026, 11, 24, tzinfo=timezone.utc))
         self.assertIn("MJO peu active", faible)
-        self.assertNotIn('class="alerte"', faible)
+        self.assertNotIn("Dernière donnée disponible", faible)
         active = construire(self.jours[:2], datetime(2026, 12, 30, tzinfo=timezone.utc))
         self.assertIn("MJO active en phase 3", active)
-        self.assertIn('class="alerte"', active)
+        self.assertIn("Dernière donnée disponible", active)
 
 
 if __name__ == "__main__":

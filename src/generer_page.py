@@ -75,6 +75,7 @@ a {{ color:var(--accent); }}
 <main>
 <h1>Suivi de la MJO (oscillation de Madden-Julian)</h1>
 {alerte}
+<p class="alerte">Indice provisoire : son amplitude est souvent plus faible que celle du RMM officiel. Une MJO active peut donc apparaître « peu active ».</p>
 <section>
 <p class="titre">{titre}</p>
 <p>{detail}</p>
