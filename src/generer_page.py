@@ -8,7 +8,8 @@ import pandas as pd
 import etat
 import graphiques
 import prevoir
-from calculer_rmm import lire_rmm
+import verifier
+from calculer_rmm import DONNEES, lire_rmm
 from etat import date_fr, nombre
 
 PAGE = Path(__file__).resolve().parent.parent / "docs" / "index.html"
@@ -42,7 +43,33 @@ Autre avis à consulter : la <a href="https://www.bom.gov.au/climate/mjo/">prév
 </section>"""
 
 
-def construire(jours, maintenant, previsions=""):
+def section_verification(rmm, dossier):
+    """Scores passés et suivi des prévisions archivées."""
+    suivi = verifier.comparer_archive(rmm)
+    if suivi.empty:
+        return ""
+    t = pd.read_csv(DONNEES / "scores_previsions.csv")
+    graphiques.creer_verification(rmm, t, suivi, dossier)
+    lignes = "\n".join(
+        f"<tr><td>{l.echeance} jours</td><td>{verifier.NOMS[l.modele]}</td><td>{nombre(l.erreur)}</td><td>{nombre(l.habituelle)}</td></tr>"
+        for l in verifier.bilan(suivi).itertuples())
+    v = f"{rmm.index[-1]:%Y%m%d}"
+    return f"""<section>
+<h2>Vérification des prévisions</h2>
+<a href="prevu_observe.png"><img src="prevu_observe.png?{v}" width="1600" height="960" alt="Amplitude de la MJO observée, et amplitude annoncée 7 jours plus tôt par les modèles européen et américain."></a>
+<div class="tableau"><table>
+<thead><tr><th>Échéance</th><th>Modèle</th><th>Erreur récente</th><th>Habituelle</th></tr></thead>
+<tbody>
+{lignes}
+</tbody>
+</table></div>
+<p class="discret">Erreur sur RMM1 et RMM2 réunis : plus elle est petite, mieux c’est. Erreur récente : prévisions vérifiées sur les 60 derniers jours, archivées depuis le 24 novembre 2026.</p>
+<a href="scores.png"><img src="scores.png?{v}" width="1600" height="960" alt="Corrélation entre prévisions et observations selon l’échéance, pour les modèles européen et américain."></a>
+<p class="discret">Bandes : intervalle à 90 %. « MJO figée » suppose que rien ne change après le jour du départ.</p>
+</section>"""
+
+
+def construire(jours, maintenant, previsions="", verification=""):
     jour, rmm1, rmm2, phase, amplitude, provisoire = jours[-1]
     retard = (maintenant.date() - jour).days
     alerte = (f'<p class="alerte">⚠️ Dernière donnée disponible il y a {retard} jours : '
@@ -120,6 +147,7 @@ header img {{ width:48px; margin:0; border-radius:50%; }}
 </table></div>
 <p class="discret">* Valeur provisoire, révisée quand l’OLR observée est disponible (environ 4 jours).<br>« Limite » : amplitude entre 0,9 et 1,1. « 2-3 » : à moins de 3° de la frontière entre deux phases.</p>
 </section>
+{verification}
 <footer>
 <p>Indice RMM recalculé par Météo Pédagogie selon la méthode de Wheeler et Hendon (2004). Ce n’est pas l’indice officiel
 du Bureau of Meteorology, mais il en est très proche : corrélation de 0,99 et même phase environ 9 jours sur 10, sur les années de test 2020-2022 et 2024-2026.</p>
@@ -141,7 +169,7 @@ def main():
     PAGE.parent.mkdir(exist_ok=True)
     graphiques.creer(r)
     previsions = section_previsions(r, maintenant, PAGE.parent)
-    PAGE.write_text(construire(jours, maintenant, previsions), encoding="utf-8")
+    PAGE.write_text(construire(jours, maintenant, previsions, section_verification(r, PAGE.parent)), encoding="utf-8")
     print(f"Page écrite : {PAGE}", "avec prévisions" if previsions else "sans prévisions")
     return 0
 

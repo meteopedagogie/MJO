@@ -18,7 +18,9 @@ Mémoire du projet entre les sessions. Note de cadrage : https://claude.ai/artif
 - Prévisions (`src/prevoir.py`, `src/previsions.py`) : CEPMMT ENS (50 scénarios, 15 jours, run du jour) et NOAA GEFS (31 scénarios, 35 jours, run de la veille), convertis en RMM avec notre méthode. Biais par échéance mesuré sur 91 prévisions passées (`data/biais_previsions.npz`). Archive quotidienne de tous les scénarios dans `data/previsions/`.
 - Qualité contre le RMM officiel (91 runs, mars 2025 à novembre 2026, validation croisée, corrélation bivariée) : jour 5 environ 0,95, jour 10 : 0,89 (CEPMMT) et 0,81 (GEFS), jour 14 : 0,80 et 0,72 ; GEFS jour 20 : 0,63, jour 28 : 0,55. Poids retenus : 75 % CEPMMT, 25 % GEFS.
 - Probabilités de MJO active fiables jusqu'à 14 jours ; au-delà, le GEFS seul (trop dispersé) ne fait pas mieux que la climatologie, donc rien n'est publié.
-- ACCESS-S2 (BoM) : prévisions non téléchargeables automatiquement. Prévision du 28 décembre 2026 lue sur image : amplitude 1,6 le 2 janvier, 2,7 le 7, 3,2 le 12, alors que CEPMMT et GEFS restent sous 1 en moyenne. À vérifier après coup.
+- ACCESS-S2 (BoM) : prévisions non téléchargeables automatiquement. Les valeurs lues à la main sont suivies hors du dépôt.
+- Vérification : `src/evaluer.py` (scores sur 91 prévisions passées, `data/scores_previsions.csv`) et `src/verifier.py` (suivi quotidien à partir de l'archive). L'archive du 24 novembre au 28 décembre 2026 a été reconstituée avec 10 scénarios par modèle, un run tous les deux jours.
+- Constats : le CEPMMT sous-estime l'amplitude moyenne (0,84 à 10 jours, 0,81 à 14 jours) ; le GEFS disperse trop ses scénarios ; les prévisions partant d'une MJO faible sont moins sûres (corrélation à 14 jours : 0,78 contre 0,81 pour le CEPMMT, 0,64 contre 0,77 pour le GEFS).
 - Le fichier du BoM ayant servi au test a été fourni à la main ; il ne doit pas être déposé ici (redistribution non autorisée).
 - RMM officiel, consultable à la main : `https://www.bom.gov.au/clim_data/IDCKGEM000/rmm.74toRealtime.txt`. L'ancienne adresse (`/climate/mjo/graphics/`) s'arrête en février 2024.
 - Cas limites (`src/etat.py`) : « limite » entre 0,9 et 1,1 d'amplitude ; deux phases affichées à moins de 3° d'une frontière. Marges tirées de la comparaison au BoM.
@@ -29,7 +31,7 @@ Mémoire du projet entre les sessions. Note de cadrage : https://claude.ai/artif
 - [x] 1. RMM maison : recalcul validé contre le BoM, disponible jusqu'à la veille
 - [x] 2. Observation : diagramme de phase des 40 derniers jours, amplitude, cas limites (frontière de phase, seuil de 1), visuels pour X
 - [x] 3. Prévisions des modèles : RMM prévu calculé avec `src/rmm.py` (GFS et GEFS, CEPMMT), moyenne et dispersion ; archiver les prévisions dès le premier jour
-- [ ] 4. Régimes de temps : fréquences après chaque phase depuis 1991, puis perspective à 2 à 3 semaines pour l'Europe
-- [ ] 5. Vérification : scores par modèle et par échéance
-- [ ] 6. Auto-amélioration : corrections et pondérations adaptatives, ENSO, vortex polaire, modèle statistique
+- [x] 4. Vérification : scores par modèle et par échéance, suivi quotidien « prévu / observé »
+- [ ] 5. Auto-amélioration : amplitude, dispersion, modèle statistique indépendant, puis réajustement automatique des poids et des biais
+- [ ] 6. Régimes de temps : fréquences après chaque phase depuis 1991, ENSO et vortex polaire, probabilités à 2 à 3 semaines pour l'Europe
 - [ ] En option : OMI et VP200

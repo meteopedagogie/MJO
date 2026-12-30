@@ -12,6 +12,7 @@ import graphiques
 import pandas as pd
 import prevoir
 import rmm
+import verifier
 from calculer_rmm import DECIMALES, calculer, charger_modele, lire_bande, lire_rmm, series_observees
 from generer_page import construire
 
@@ -105,6 +106,15 @@ class TestRMM(unittest.TestCase):
         with tempfile.TemporaryDirectory() as dossier:
             graphiques.creer_previsions(lire_rmm(), cep, gefs, p, etat.titre_prevision(0.7, 0.5), Path(dossier))
             self.assertEqual(len(list(Path(dossier).glob("*.png"))), 2)
+
+    def test_verification(self):
+        observe = lire_rmm()
+        suivi = verifier.comparer_archive(observe)
+        l = suivi.iloc[0]
+        attendu = np.hypot(l["rmm1"] - observe.loc[l["jour"], "rmm1"], l["rmm2"] - observe.loc[l["jour"], "rmm2"])
+        self.assertAlmostEqual(l["erreur"], attendu)
+        self.assertTrue((suivi["jour"] - suivi["run"]).dt.days.eq(suivi["echeance"]).all())
+        self.assertIn(5, set(verifier.bilan(suivi)["echeance"]))
 
 
 if __name__ == "__main__":

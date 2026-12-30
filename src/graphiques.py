@@ -230,6 +230,56 @@ def probabilites(r, p, titre):
     return fig
 
 
+def scores(r, t):
+    """Corrélation avec le RMM officiel selon l'échéance, avec intervalle à 90 %."""
+    fig = plt.figure(figsize=(8, 4.8))
+    ax = fig.add_axes([0.095, 0.25, 0.735, 0.55])
+    ax.axhline(0.5, color=DISCRET, lw=1, ls=(0, (4, 3)), zorder=1)
+    ax.text(1.2, 0.46, "limite d’utilité", fontsize=11, color=DISCRET, va="top")
+    for nom, couleur, texte in (("persistance", "#8b98a3", "MJO figée\n(référence)"), ("gefs", AMERIQUE, "NOAA"), ("cep", EUROPE, "CEPMMT")):
+        d = t[(t["modele"] == nom) & t["jour"].between(1, 28)]
+        ax.fill_between(d["jour"], d["bas"], d["haut"], color=couleur, alpha=0.15, lw=0, zorder=2)
+        ax.plot(d["jour"], d["correlation"], color=couleur, lw=2.6, zorder=3)
+        fin = d.iloc[-1]
+        ax.text(fin["jour"] + 0.5, fin["correlation"], texte, color=couleur if nom != "persistance" else DISCRET, weight="bold", va="center")
+    ax.set(xlim=(1, 28), ylim=(-0.12, 1.02), yticks=np.arange(0, 1.1, 0.25), xticks=[1, 7, 14, 21, 28], ylabel="Corrélation")
+    ax.set_yticks(ax.get_yticks(), [etat.nombre(v) for v in ax.get_yticks()])
+    ax.set_xticks(ax.get_xticks(), ["1 jour", "7 jours", "14 jours", "21 jours", "28 jours"])
+    ax.tick_params(length=0, pad=6, labelsize=11)
+    ax.spines[["top", "right", "left"]].set_visible(False)
+    n = int(t["previsions"].iloc[0])
+    entete(fig, r, f"Accord avec le RMM observé selon l’échéance ({n} prévisions, 2025-2026)",
+           "Des prévisions utiles au-delà de deux semaines", SOURCES_PREVISION)
+    return fig
+
+
+def prevu_observe(r, suivi, echeance=7, jours=40):
+    """Amplitude observée et amplitude annoncée `echeance` jours plus tôt."""
+    fig = plt.figure(figsize=(8, 4.8))
+    ax = fig.add_axes([0.075, 0.23, 0.885, 0.53])
+    o = r.tail(jours)
+    s = suivi[(suivi["echeance"] == echeance) & (suivi["jour"] >= o.index[0])]
+    ax.axhline(1, color=DISCRET, lw=1, zorder=1)
+    ax.plot(o.index, o["amplitude"], color=ACCENT, lw=2.8, zorder=3, label="Observé")
+    for nom, couleur, texte, forme in (("cep", EUROPE, "CEPMMT", "o"), ("gefs", AMERIQUE, "NOAA", "D")):
+        d = s[s["modele"] == nom].sort_values("jour")
+        ax.plot(d["jour"], d["amplitude"], color=couleur, lw=1.2, alpha=0.6, marker=forme, ms=5.5, zorder=4, label=texte)
+    haut = max(2.0, np.ceil(max(o["amplitude"].max(), s["amplitude"].max() if len(s) else 0) * 2 + 0.3) / 2)
+    ax.text(o.index[0], 0.95, "seuil d’activité", fontsize=10, color=DISCRET, va="top").set_path_effects(
+        [patheffects.withStroke(linewidth=3, foreground="white")])
+    reperes = etat.reperes(o.index)
+    ax.set(xlim=(o.index[0] - pd.Timedelta(hours=12), o.index[-1] + pd.Timedelta(hours=16)), ylim=(0, haut),
+           yticks=np.arange(0, haut + 0.1, 0.5), ylabel="Amplitude")
+    ax.set_yticks(ax.get_yticks(), [etat.nombre(v, 1) for v in ax.get_yticks()])
+    ax.set_xticks([o.index[i] for i in reperes], list(reperes.values()))
+    ax.tick_params(length=0, pad=6, labelsize=11)
+    ax.spines[["top", "right", "left"]].set_visible(False)
+    fig.legend(*ax.get_legend_handles_labels(), loc="center left", bbox_to_anchor=(0.03, 0.81), ncols=3, frameon=False,
+               fontsize=11, handlelength=1.6, columnspacing=1.5, handletextpad=0.5)
+    entete(fig, r, f"Amplitude annoncée {echeance} jours à l’avance (scénario médian)", "Prévu, puis observé", SOURCES_PREVISION)
+    return fig
+
+
 def enregistrer(figures, dossier):
     with plt.rc_context(STYLE):
         for nom, dessiner in figures.items():
@@ -246,6 +296,10 @@ def creer(rmm, dossier=DOCS):
 def creer_previsions(rmm, cep, gefs, p, titre, dossier=DOCS):
     enregistrer({"prevision": lambda: diagramme_prevision(rmm, cep, gefs, titre),
                  "probabilites": lambda: probabilites(rmm, p, titre)}, dossier)
+
+
+def creer_verification(rmm, t, suivi, dossier=DOCS):
+    enregistrer({"scores": lambda: scores(rmm, t), "prevu_observe": lambda: prevu_observe(rmm, suivi)}, dossier)
 
 
 if __name__ == "__main__":

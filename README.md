@@ -8,9 +8,10 @@ Chaque jour, GitHub Actions télécharge l'OLR observée (NOAA) et les analyses 
 - `src/rmm.py` : méthode de calcul
 - `src/cep.py` et `src/gfs.py` : lecture des modèles
 - `src/signature.py` : signature et logo communs à tous les visuels
-- `src/extraire.py` et `src/apprendre.py` : extraction de l'historique, apprentissage et test (occasionnels)
+- `src/extraire.py`, `src/historique.py` et `src/apprendre.py` : extraction de l'historique, apprentissage et test (occasionnels)
 - `src/graphiques.py` et `src/etat.py` : visuels et description en mots
 - `src/previsions.py` et `src/prevoir.py` : lecture des ensembles, prévision du RMM et archive (`data/previsions/`)
+- `src/verifier.py` et `src/evaluer.py` : suivi quotidien et scores des prévisions passées
 - `src/generer_page.py` : page `docs/index.html`
 - `.github/workflows/quotidien.yml` : exécution quotidienne
 - `TODO.md` : décisions et prochaines étapes
