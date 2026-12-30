@@ -23,6 +23,7 @@ jobs:
     outputs:
       rmm: ${{ steps.rmm.outcome }}
       previsions: ${{ steps.previsions.outcome }}
+      regimes: ${{ steps.regimes.outcome }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
@@ -42,6 +43,10 @@ jobs:
         run: python src/prevoir.py
       - name: Réajuster la calibration
         run: python src/calibrer.py
+      - name: Classer le régime de temps
+        id: regimes
+        continue-on-error: true
+        run: python src/regimes.py
       - name: Générer la page
         run: python src/generer_page.py
       - name: Enregistrer les données
@@ -69,9 +74,9 @@ jobs:
 
   alerte:
     needs: donnees
-    if: always() && (needs.donnees.outputs.rmm == 'failure' || needs.donnees.outputs.previsions == 'failure')
+    if: always() && (needs.donnees.outputs.rmm == 'failure' || needs.donnees.outputs.previsions == 'failure' || needs.donnees.outputs.regimes == 'failure')
     runs-on: ubuntu-latest
     steps:
       - run: |
-          echo "::error::Mise à jour du RMM ou des prévisions incomplète : les données précédentes sont conservées."
+          echo "::error::Mise à jour du RMM, des prévisions ou des régimes incomplète : les données précédentes sont conservées."
           exit 1

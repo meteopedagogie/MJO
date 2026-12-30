@@ -27,6 +27,10 @@ Mémoire du projet entre les sessions. Note de cadrage : https://claude.ai/artif
 - RMM officiel, consultable à la main : `https://www.bom.gov.au/clim_data/IDCKGEM000/rmm.74toRealtime.txt`. L'ancienne adresse (`/climate/mjo/graphics/`) s'arrête en février 2024.
 - Cas limites (`src/etat.py`) : « limite » entre 0,9 et 1,1 d'amplitude ; deux phases affichées à moins de 3° d'une frontière. Marges tirées de la comparaison au BoM.
 - Les PNG ne sont pas enregistrés dans le dépôt : ils sont recréés chaque jour et publiés à https://meteopedagogie.github.io/MJO/diagramme_phase.png et amplitude.png.
+- Régimes (`src/regimes.py`, `src/apprendre_regimes.py`) : Z500 à 12 UTC, 20-80°N et 90°O-40°E, hivers (novembre à mars) 1979-2024, 14 EOF puis k-moyennes à 4 groupes. Fréquences : NAO+ 32 %, blocage scandinave 27 %, dorsale atlantique 22 %, NAO− 19 %. Régime dit « peu marqué » sous 0,25 de corrélation avec sa carte type.
+- Lien avec la MJO (47 hivers, RMM officiel, test par permutation des hivers) : 43 écarts significatifs à 5 % sur 160, contre 8 attendus par hasard. 10 à 14 jours après : NAO+ +10 points après la phase 3 ; NAO− +9 points après les phases 6 et 7, −8 après la phase 4. Signes stables entre 1979-2001 et 2002-2025. Confirme Cassou (2008).
+- Valeur prédictive du lien seul : moins de 1 % de gain sur la climatologie à l'échelle du jour. À combiner avec d'autres indices, jamais seul.
+- `synthese.json` (https://meteopedagogie.github.io/MJO/synthese.json) : état, prévision, fiabilité, régime et effets sur l'Europe, à lire par la synthèse globale. Modèle à reprendre dans les autres dépôts.
 
 ## Paliers (réorganisés le 30 décembre 2026)
 - [x] 0. Fondation : calcul quotidien et page https://meteopedagogie.github.io/MJO/
@@ -35,5 +39,5 @@ Mémoire du projet entre les sessions. Note de cadrage : https://claude.ai/artif
 - [x] 3. Prévisions des modèles : RMM prévu calculé avec `src/rmm.py` (GFS et GEFS, CEPMMT), moyenne et dispersion ; archiver les prévisions dès le premier jour
 - [x] 4. Vérification : scores par modèle et par échéance, suivi quotidien « prévu / observé »
 - [x] 5. Auto-amélioration : dispersion, modèle statistique, réajustement quotidien des poids et des facteurs
-- [ ] 6. Régimes de temps : fréquences après chaque phase depuis 1991, ENSO et vortex polaire, probabilités à 2 à 3 semaines pour l'Europe
+- [x] 6. Régimes de temps : classement quotidien depuis 1979 et lien avec la MJO. La prévision des régimes à partir de tous les indices (ENSO, vortex polaire...) se fera dans le futur dépôt global.
 - [ ] En option : OMI et VP200

@@ -88,3 +88,20 @@ def titre_prevision(probabilites):
     if suite == ["incertaine"]:
         return "Évolution incertaine de la MJO"
     return ("MJO prévue " if len(suite) < 3 else "MJO ") + ", puis ".join(suite)
+
+
+ACCORD_MIN = 0.25  # en dessous (environ 15 % des jours d'hiver), la carte ne ressemble vraiment à aucun régime
+
+
+def titre_regime(reg):
+    """Régime du dernier jour, et sa durée s'il dure depuis plus d'un jour."""
+    from regimes import NOMS
+    marque = reg["accord"] >= ACCORD_MIN
+    if not marque.iloc[-1]:
+        return "Europe : régime peu marqué"
+    n, duree = reg["regime"].iloc[-1], 0
+    for q, m in zip(reg["regime"][::-1], marque[::-1]):
+        if q != n or not m:
+            break
+        duree += 1
+    return f"Régime : {NOMS[int(n)]}" + (f", depuis {duree} jours" if duree > 1 else "")

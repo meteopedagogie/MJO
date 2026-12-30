@@ -12,6 +12,7 @@ import etat
 import graphiques
 import pandas as pd
 import prevoir
+import regimes
 import rmm
 import statistique
 import verifier
@@ -133,6 +134,20 @@ class TestRMM(unittest.TestCase):
         self.assertAlmostEqual(l["erreur"], attendu)
         self.assertTrue((suivi["jour"] - suivi["run"]).dt.days.eq(suivi["echeance"]).all())
         self.assertIn(5, set(verifier.bilan(suivi)["echeance"]))
+
+    def test_regimes(self):
+        # La carte type de chaque régime doit être classée dans ce régime.
+        m = regimes.charger_modele()
+        cartes = (m["centres"] @ m["eof"] + m["moyenne"]).reshape(4, 25, 53) / regimes.poids()
+        numero, accord = regimes.classer(cartes, m)
+        self.assertEqual(list(numero), [0, 1, 2, 3])
+        self.assertGreater(accord.min(), 0.99)
+        with np.load(regimes.CARTE) as f:
+            dernier, _ = regimes.classer(f["anomalie"][None].astype(float), m)
+            jour = pd.Timestamp(f["date"].item())
+        archive = regimes.lire_regimes()["regime"]
+        if jour in archive.index:
+            self.assertEqual(int(dernier[0]), int(archive[jour]))
 
 
 if __name__ == "__main__":

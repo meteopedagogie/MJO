@@ -1,4 +1,5 @@
 """Diagramme de phase et amplitude des 40 derniers jours, en PNG pour la page et pour X."""
+import json
 from pathlib import Path
 
 import matplotlib
@@ -9,6 +10,8 @@ import numpy as np
 import pandas as pd
 
 import etat
+import regimes
+import z500
 from signature import signer
 
 DOCS = Path(__file__).resolve().parent.parent / "docs"
@@ -18,6 +21,8 @@ ACCENT, ZONE = "#0b6b8a", "#eef3f6"
 EUROPE, AMERIQUE = "#c2410c", "#6d4bb3"
 SOURCES = "Sources : CEPMMT, NOAA\nCalage : ERA5 (Copernicus), BoM"
 SOURCES_PREVISION = "Sources : CEPMMT (ENS), NOAA (GEFS)\nCalage : ERA5 (Copernicus), BoM"
+SOURCES_REGIMES = "Sources : ERA5 (Copernicus), CEPMMT, NOAA\nRMM officiel : BoM"
+COULEURS_REGIMES = ("#c2410c", "#2b6cb0", "#6d8f2f", "#b7791f")
 SIGNATURE = "Réalisation : @MeteoPedagogie"
 for police in (DOCS.parent / "polices").glob("*.otf"):
     font_manager.fontManager.addfont(police)
@@ -280,6 +285,67 @@ def prevu_observe(r, suivi, echeance=7, jours=40):
     return fig
 
 
+def carte_regime(r, reg, anomalie):
+    """Anomalie de Z500 du dernier jour et régimes des 40 derniers jours."""
+    fig = plt.figure(figsize=(8, 6.6))
+    ax = fig.add_axes([0.04, 0.26, 0.82, 0.6])
+    niveaux = [-360, -300, -240, -180, -120, -60, 60, 120, 180, 240, 300, 360]
+    teintes = matplotlib.colors.LinearSegmentedColormap.from_list("z", ["#1e4f8a", "#6fa3d0", "#ffffff", "#f0a07a", "#a83210"])
+    c = ax.contourf(z500.LONGITUDES, z500.LATITUDES, anomalie, niveaux, cmap=teintes, extend="both",
+                    norm=matplotlib.colors.TwoSlopeNorm(0, -360, 360))
+    for polygone in json.loads((DOCS.parent / "carto" / "terres.json").read_text(encoding="utf-8")):
+        q = np.array(polygone)
+        ax.plot(q[:, 0], q[:, 1], color="#44515c", lw=0.7)
+    ax.set(xlim=(-90, 40), ylim=(20, 80), xticks=[], yticks=[], aspect=1.55)
+    ax.spines[:].set_color(TRAIT)
+    b = fig.colorbar(c, cax=fig.add_axes([0.885, 0.3, 0.018, 0.5]), ticks=[-300, -180, -60, 60, 180, 300])
+    b.ax.set_yticklabels(["−300", "−180", "−60", "60", "180", "300"], fontsize=10)
+    b.outline.set_visible(False)
+    b.ax.tick_params(length=0)
+    b.ax.set_title("mètres", fontsize=10, color=DISCRET, loc="left")
+
+    bande = fig.add_axes([0.04, 0.165, 0.82, 0.035])
+    d = reg.tail(JOURS)
+    for i, (n, accord) in enumerate(zip(d["regime"], d["accord"])):
+        bande.add_patch(plt.Rectangle((i + 0.04, 0), 0.92, 1, facecolor=COULEURS_REGIMES[n] if accord >= etat.ACCORD_MIN else "#d5dbe0", lw=0))
+    reperes = etat.reperes(d.index)
+    bande.set(xlim=(0, len(d)), ylim=(0, 1), yticks=[])
+    bande.set_xticks([i + 0.5 for i in reperes], list(reperes.values()))
+    bande.tick_params(length=0, labelsize=10, pad=3)
+    bande.spines[:].set_visible(False)
+    legendes = [*zip(COULEURS_REGIMES, regimes.NOMS), ("#d5dbe0", "Peu marqué")]
+    fig.legend([plt.Rectangle((0, 0), 1, 1, color=c) for c, _ in legendes], [n for _, n in legendes], loc="center left",
+               bbox_to_anchor=(0.03, 0.225), ncols=5, frameon=False, fontsize=10, handlelength=0.9, handleheight=0.9,
+               handletextpad=0.4, columnspacing=1.2)
+    entete(fig, r, f"Écart à la normale de l’altitude à 500 hPa, le {etat.date_fr(reg.index[-1])}", etat.titre_regime(reg), SOURCES_REGIMES)
+    return fig
+
+
+def lien_regimes(r, lien):
+    """Écart de fréquence de chaque régime 10 à 14 jours après chaque phase active de la MJO."""
+    fig = plt.figure(figsize=(8, 4.9))
+    ax = fig.add_axes([0.245, 0.23, 0.725, 0.56])
+    t = lien[lien["jours_apres"] == "10-14"].set_index(["regime", "phase"])
+    teintes = matplotlib.colors.LinearSegmentedColormap.from_list("e", ["#2b6cb0", "#ffffff", "#c2410c"])
+    for i, nom in enumerate(regimes.NOMS):
+        for p in range(1, 9):
+            v, solide = int(round(t.loc[(nom, p), "ecart"])), t.loc[(nom, p), "p"] < 0.05
+            ax.add_patch(plt.Rectangle((p - 1 + 0.03, i + 0.04), 0.94, 0.92, lw=0.6, edgecolor=TRAIT,
+                                       facecolor=teintes(0.5 + v / 26) if solide else "#f5f7f8"))
+            ax.text(p - 0.5, i + 0.5, ("+" if v > 0 else "−" if v < 0 else "") + str(abs(v)), ha="center", va="center",
+                    fontsize=15 if solide else 11, weight="bold" if solide else "normal", color=ENCRE if solide else "#7b8791")
+    frequences = t["frequence_normale"].groupby(level=0).first()
+    ax.set(xlim=(0, 8), ylim=(4, 0))
+    ax.set_yticks(np.arange(4) + 0.5, [f"{n}\n{frequences[n]:.0f} % des jours" for n in regimes.NOMS], color=ENCRE)
+    ax.set_xticks(np.arange(8) + 0.5, [f"Phase {p}" for p in range(1, 9)], color=ENCRE)
+    ax.xaxis.tick_top()
+    ax.tick_params(length=0, pad=6, labelsize=11)
+    ax.spines[:].set_visible(False)
+    fig.text(0.97, 0.185, "En gris : écart qui peut être dû au hasard. Hivers 1979-2026, MJO active.", ha="right", fontsize=10, color=DISCRET)
+    entete(fig, r, "Points de % en plus ou en moins, 10 à 14 jours après chaque phase", "La MJO fait pencher la NAO", SOURCES_REGIMES)
+    return fig
+
+
 def enregistrer(figures, dossier):
     with plt.rc_context(STYLE):
         for nom, dessiner in figures.items():
@@ -300,6 +366,10 @@ def creer_previsions(rmm, cep, gefs, p, titre, dossier=DOCS):
 
 def creer_verification(rmm, t, suivi, dossier=DOCS):
     enregistrer({"scores": lambda: scores(rmm, t), "prevu_observe": lambda: prevu_observe(rmm, suivi)}, dossier)
+
+
+def creer_regimes(rmm, reg, anomalie, lien, dossier=DOCS):
+    enregistrer({"regime": lambda: carte_regime(rmm, reg, anomalie), "lien_mjo_regimes": lambda: lien_regimes(rmm, lien)}, dossier)
 
 
 if __name__ == "__main__":

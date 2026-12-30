@@ -1,14 +1,17 @@
-"""Construit docs/index.html et les graphiques à partir de data/rmm.csv."""
+"""Construit docs/index.html, docs/synthese.json et les graphiques à partir de data/rmm.csv."""
+import json
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
 
 import calibrer
 import etat
 import graphiques
 import prevoir
+import regimes
 import verifier
 from calculer_rmm import DONNEES, lire_rmm
 from etat import date_fr, nombre
@@ -17,11 +20,11 @@ PAGE = Path(__file__).resolve().parent.parent / "docs" / "index.html"
 RETARD_MAX = 3  # jours avant d'afficher un avertissement
 
 def section_previsions(rmm, maintenant, dossier):
-    """Crée les visuels de prévision et renvoie leur section, vide si un modèle manque depuis trop longtemps."""
+    """(section, données de synthèse) ; vides si un modèle manque depuis trop longtemps."""
     aujourdhui = pd.Timestamp(maintenant.date())
     cep, gefs = (prevoir.dernier(nom, aujourdhui) for nom in prevoir.RUNS)
     if not cep or not gefs:
-        return ""
+        return "", None
     calibration = calibrer.charger()
     p = prevoir.combiner(cep, gefs, rmm, calibration)
     semaines = [(1 - p[0]).iloc[i:i + 7].mean() for i in (0, 7, 14)]
@@ -31,6 +34,15 @@ def section_previsions(rmm, maintenant, dossier):
     lignes = "\n".join(f"<tr><td>{date_fr(p.index[7 * i], False)} au {date_fr(p.index[7 * i + 6], False)}</td><td>{100 * s:.0f} %</td></tr>"
                        for i, s in enumerate(semaines))
     v = f"{cep[0]:%Y%m%d}"
+    donnees = {
+        "titre": titre, "runs": {"CEPMMT": f"{cep[0]:%Y-%m-%d}", "NOAA GEFS": f"{gefs[0]:%Y-%m-%d}"},
+        "semaines": [{"du": f"{p.index[i]:%Y-%m-%d}", "au": f"{p.index[i + 6]:%Y-%m-%d}", "probabilite_mjo_active": round(float((1 - p[0]).iloc[i:i + 7].mean()), 2),
+                      "probabilites_phases": {str(q): round(float(p[q].iloc[i:i + 7].mean()), 2) for q in range(1, 9)}} for i in (0, 7, 14)],
+        "jours": [{"date": f"{d:%Y-%m-%d}", "rmm1": round(float(l["rmm1"]), 2), "rmm2": round(float(l["rmm2"]), 2),
+                   "mjo_faible": round(float(l[0]), 2), "phases": {str(q): round(float(l[q]), 2) for q in range(1, 9)}} for d, l in p.iterrows()],
+        "fiabilite": {"phase_exacte_si_active": [0.84, 0.63, 0.42], "phase_a_une_pres_si_active": [1.0, 0.98, 0.8],
+                      "remarque": "Par semaine, tests sur 91 prévisions passées. La semaine 3 est nettement moins sûre."},
+    }
     return f"""<section>
 <h2>Prévision à trois semaines</h2>
 <p class="titre">{titre}</p>
@@ -46,7 +58,38 @@ def section_previsions(rmm, maintenant, dossier):
 Les modèles sont recalés et pondérés d’après {calibration["exemples"]} prévisions passées, et ce réglage est revu chaque jour.
 Lors des tests, la phase d’une MJO active était exacte 84 % du temps la première semaine, 63 % la deuxième et 42 % la troisième ; à une phase près : 100 %, 98 % et 80 %.
 Autre avis à consulter : la <a href="https://www.bom.gov.au/climate/mjo/">prévision du Bureau of Meteorology</a>.</p>
-</section>"""
+</section>""", donnees
+
+
+def section_regimes(rmm, maintenant, dossier):
+    """(section, données de synthèse) : régime du jour en hiver, et lien avec la MJO."""
+    lien, reg = pd.read_csv(DONNEES / "lien_mjo_regimes.csv"), regimes.lire_regimes()
+    with np.load(regimes.CARTE) as f:
+        anomalie = f["anomalie"]
+    graphiques.creer_regimes(rmm, reg, anomalie, lien, dossier)
+    dernier, v = reg.iloc[-1], f"{reg.index[-1]:%Y%m%d}"
+    frais = (pd.Timestamp(maintenant.date()) - reg.index[-1]).days <= RETARD_MAX
+    hiver = reg.index[-1].month in regimes.HIVER
+    jour, donnees = "", None
+    if hiver and frais:
+        jour = f"""<p class="titre">{etat.titre_regime(reg)}</p>
+<a href="regime.png"><img src="regime.png?{v}" width="1600" height="1320" alt="Carte des anomalies d’altitude à 500 hPa sur l’Atlantique et l’Europe, et régimes des 40 derniers jours."></a>
+"""
+        donnees = {"date": f"{reg.index[-1]:%Y-%m-%d}", "regime": regimes.NOMS[int(dernier.regime)], "accord": float(dernier.accord),
+                   "marque": bool(dernier.accord >= etat.ACCORD_MIN),
+                   "derniers_jours": [{"date": f"{d:%Y-%m-%d}", "regime": regimes.NOMS[int(l.regime)], "accord": float(l.accord)}
+                                      for d, l in reg.tail(10).iterrows()]}
+    solides = lien[(lien["p"] < 0.05)]
+    effets = {"mesure": "écart de fréquence en points de %, par rapport à la normale d'hiver, après une phase active",
+              "portee": "Effet réel mais modeste : il déplace les probabilités, il ne permet pas à lui seul de prévoir un régime.",
+              "significatifs": [{"phase": int(l.phase), "jours_apres": l.jours_apres, "regime": l.regime, "normale": l.frequence_normale, "ecart": l.ecart}
+                                for l in solides.itertuples()]}
+    return f"""<section>
+<h2>Régimes de temps en Europe (novembre à mars)</h2>
+{jour}<a href="lien_mjo_regimes.png"><img src="lien_mjo_regimes.png?{v}" width="1600" height="980" alt="Écart de fréquence des quatre régimes de temps 10 à 14 jours après chaque phase de la MJO."></a>
+<p class="discret">Exemple : la NAO− occupe normalement 19 % des jours d’hiver, et environ 28 % dix à quatorze jours après une MJO active en phase 6 ou 7.
+Le lien est solide sur 47 hivers, mais modeste : il fait pencher la balance, sans annoncer à lui seul le temps en Europe. Il ne vaut que si la MJO est active.</p>
+</section>""", donnees, effets
 
 
 def section_verification(rmm, dossier):
@@ -75,7 +118,7 @@ def section_verification(rmm, dossier):
 </section>"""
 
 
-def construire(jours, maintenant, previsions="", verification=""):
+def construire(jours, maintenant, previsions="", verification="", europe=""):
     jour, rmm1, rmm2, phase, amplitude, provisoire = jours[-1]
     retard = (maintenant.date() - jour).days
     alerte = (f'<p class="alerte">⚠️ Dernière donnée disponible il y a {retard} jours : '
@@ -134,6 +177,7 @@ header img {{ width:48px; margin:0; border-radius:50%; }}
 <p class="discret">Amplitude {nombre(amplitude)} (MJO active à partir de 1), {'valeur provisoire' if provisoire else 'observation'} du {date_fr(jour)}.</p>
 </section>
 {previsions}
+{europe}
 <section>
 <h2>Diagramme de phase, 40 derniers jours</h2>
 <a href="diagramme_phase.png"><img src="diagramme_phase.png?{jour:%Y%m%d}" width="1200" height="1360" alt="Trajectoire de la MJO dans le diagramme de phase du RMM. {titre} le {date_fr(jour)}, amplitude {nombre(amplitude)}."></a>
@@ -174,8 +218,20 @@ def main():
     jours = [(l.Index.date(), l.rmm1, l.rmm2, l.phase, l.amplitude, l.provisoire) for l in r.itertuples()]
     PAGE.parent.mkdir(exist_ok=True)
     graphiques.creer(r)
-    previsions = section_previsions(r, maintenant, PAGE.parent)
-    PAGE.write_text(construire(jours, maintenant, previsions, section_verification(r, PAGE.parent)), encoding="utf-8")
+    previsions, donnees_prevision = section_previsions(r, maintenant, PAGE.parent)
+    europe, donnees_regime, effets = section_regimes(r, maintenant, PAGE.parent)
+    verification = section_verification(r, PAGE.parent)
+    PAGE.write_text(construire(jours, maintenant, previsions, verification, europe), encoding="utf-8")
+    d = r.iloc[-1]
+    synthese = {
+        "indice": "MJO", "auteur": "Météo Pédagogie (@MeteoPedagogie)", "page": "https://meteopedagogie.github.io/MJO/",
+        "genere_le": f"{maintenant:%Y-%m-%dT%H:%MZ}",
+        "observation": {"date": f"{r.index[-1]:%Y-%m-%d}", "titre": etat.titre(d.rmm1, d.rmm2, int(d.phase), d.amplitude), "phase": int(d.phase),
+                        "amplitude": round(float(d.amplitude), 2), "signal": etat.signal(d.amplitude), "provisoire": bool(d.provisoire)},
+        "prevision": donnees_prevision, "regime_europe": donnees_regime, "effet_mjo_sur_europe": effets,
+        "sources": ["CEPMMT", "NOAA", "ERA5 (Copernicus)", "calage sur le RMM du Bureau of Meteorology"],
+    }
+    (PAGE.parent / "synthese.json").write_text(json.dumps(synthese, ensure_ascii=False, indent=1), encoding="utf-8")
     print(f"Page écrite : {PAGE}", "avec prévisions" if previsions else "sans prévisions")
     return 0
 

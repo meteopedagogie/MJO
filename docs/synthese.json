@@ -1,0 +1,790 @@
+{
+ "indice": "MJO",
+ "auteur": "Météo Pédagogie (@MeteoPedagogie)",
+ "page": "https://meteopedagogie.github.io/MJO/",
+ "genere_le": "2026-12-30T18:54Z",
+ "observation": {
+  "date": "2026-12-29",
+  "titre": "MJO peu active",
+  "phase": 6,
+  "amplitude": 0.71,
+  "signal": "faible",
+  "provisoire": true
+ },
+ "prevision": {
+  "titre": "MJO prévue faible, puis incertaine",
+  "runs": {
+   "CEPMMT": "2026-12-30",
+   "NOAA GEFS": "2026-12-29"
+  },
+  "semaines": [
+   {
+    "du": "2026-12-30",
+    "au": "2027-01-05",
+    "probabilite_mjo_active": 0.19,
+    "probabilites_phases": {
+     "1": 0.0,
+     "2": 0.0,
+     "3": 0.0,
+     "4": 0.0,
+     "5": 0.0,
+     "6": 0.03,
+     "7": 0.1,
+     "8": 0.06
+    }
+   },
+   {
+    "du": "2027-01-06",
+    "au": "2027-01-12",
+    "probabilite_mjo_active": 0.18,
+    "probabilites_phases": {
+     "1": 0.05,
+     "2": 0.03,
+     "3": 0.02,
+     "4": 0.01,
+     "5": 0.0,
+     "6": 0.0,
+     "7": 0.02,
+     "8": 0.05
+    }
+   },
+   {
+    "du": "2027-01-13",
+    "au": "2027-01-19",
+    "probabilite_mjo_active": 0.41,
+    "probabilites_phases": {
+     "1": 0.09,
+     "2": 0.06,
+     "3": 0.04,
+     "4": 0.03,
+     "5": 0.02,
+     "6": 0.03,
+     "7": 0.06,
+     "8": 0.09
+    }
+   }
+  ],
+  "jours": [
+   {
+    "date": "2026-12-30",
+    "rmm1": -0.01,
+    "rmm2": 0.84,
+    "mjo_faible": 0.9,
+    "phases": {
+     "1": 0.0,
+     "2": 0.0,
+     "3": 0.0,
+     "4": 0.0,
+     "5": 0.0,
+     "6": 0.05,
+     "7": 0.06,
+     "8": 0.0
+    }
+   },
+   {
+    "date": "2026-12-31",
+    "rmm1": 0.13,
+    "rmm2": 0.83,
+    "mjo_faible": 0.85,
+    "phases": {
+     "1": 0.0,
+     "2": 0.0,
+     "3": 0.0,
+     "4": 0.0,
+     "5": 0.0,
+     "6": 0.12,
+     "7": 0.03,
+     "8": 0.0
+    }
+   },
+   {
+    "date": "2027-01-01",
+    "rmm1": 0.07,
+    "rmm2": 0.62,
+    "mjo_faible": 0.99,
+    "phases": {
+     "1": 0.0,
+     "2": 0.0,
+     "3": 0.0,
+     "4": 0.0,
+     "5": 0.0,
+     "6": 0.01,
+     "7": 0.0,
+     "8": 0.0
+    }
+   },
+   {
+    "date": "2027-01-02",
+    "rmm1": -0.18,
+    "rmm2": 0.63,
+    "mjo_faible": 0.93,
+    "phases": {
+     "1": 0.0,
+     "2": 0.0,
+     "3": 0.0,
+     "4": 0.0,
+     "5": 0.0,
+     "6": 0.01,
+     "7": 0.06,
+     "8": 0.0
+    }
+   },
+   {
+    "date": "2027-01-03",
+    "rmm1": -0.45,
+    "rmm2": 0.69,
+    "mjo_faible": 0.71,
+    "phases": {
+     "1": 0.0,
+     "2": 0.0,
+     "3": 0.0,
+     "4": 0.0,
+     "5": 0.0,
+     "6": 0.0,
+     "7": 0.23,
+     "8": 0.06
+    }
+   },
+   {
+    "date": "2027-01-04",
+    "rmm1": -0.58,
+    "rmm2": 0.66,
+    "mjo_faible": 0.59,
+    "phases": {
+     "1": 0.0,
+     "2": 0.0,
+     "3": 0.0,
+     "4": 0.0,
+     "5": 0.0,
+     "6": 0.0,
+     "7": 0.24,
+     "8": 0.16
+    }
+   },
+   {
+    "date": "2027-01-05",
+    "rmm1": -0.64,
+    "rmm2": 0.47,
+    "mjo_faible": 0.66,
+    "phases": {
+     "1": 0.01,
+     "2": 0.0,
+     "3": 0.0,
+     "4": 0.0,
+     "5": 0.0,
+     "6": 0.0,
+     "7": 0.11,
+     "8": 0.21
+    }
+   },
+   {
+    "date": "2027-01-06",
+    "rmm1": -0.57,
+    "rmm2": 0.26,
+    "mjo_faible": 0.8,
+    "phases": {
+     "1": 0.03,
+     "2": 0.0,
+     "3": 0.0,
+     "4": 0.0,
+     "5": 0.0,
+     "6": 0.0,
+     "7": 0.04,
+     "8": 0.13
+    }
+   },
+   {
+    "date": "2027-01-07",
+    "rmm1": -0.39,
+    "rmm2": 0.05,
+    "mjo_faible": 0.89,
+    "phases": {
+     "1": 0.03,
+     "2": 0.01,
+     "3": 0.0,
+     "4": 0.0,
+     "5": 0.0,
+     "6": 0.0,
+     "7": 0.01,
+     "8": 0.05
+    }
+   },
+   {
+    "date": "2027-01-08",
+    "rmm1": -0.31,
+    "rmm2": -0.04,
+    "mjo_faible": 0.89,
+    "phases": {
+     "1": 0.04,
+     "2": 0.01,
+     "3": 0.0,
+     "4": 0.0,
+     "5": 0.0,
+     "6": 0.0,
+     "7": 0.01,
+     "8": 0.04
+    }
+   },
+   {
+    "date": "2027-01-09",
+    "rmm1": -0.25,
+    "rmm2": -0.07,
+    "mjo_faible": 0.87,
+    "phases": {
+     "1": 0.04,
+     "2": 0.02,
+     "3": 0.01,
+     "4": 0.0,
+     "5": 0.0,
+     "6": 0.0,
+     "7": 0.01,
+     "8": 0.04
+    }
+   },
+   {
+    "date": "2027-01-10",
+    "rmm1": -0.29,
+    "rmm2": -0.1,
+    "mjo_faible": 0.82,
+    "phases": {
+     "1": 0.06,
+     "2": 0.03,
+     "3": 0.01,
+     "4": 0.01,
+     "5": 0.0,
+     "6": 0.0,
+     "7": 0.02,
+     "8": 0.05
+    }
+   },
+   {
+    "date": "2027-01-11",
+    "rmm1": -0.24,
+    "rmm2": -0.23,
+    "mjo_faible": 0.78,
+    "phases": {
+     "1": 0.06,
+     "2": 0.06,
+     "3": 0.03,
+     "4": 0.01,
+     "5": 0.0,
+     "6": 0.0,
+     "7": 0.01,
+     "8": 0.04
+    }
+   },
+   {
+    "date": "2027-01-12",
+    "rmm1": -0.21,
+    "rmm2": -0.35,
+    "mjo_faible": 0.73,
+    "phases": {
+     "1": 0.07,
+     "2": 0.09,
+     "3": 0.05,
+     "4": 0.02,
+     "5": 0.0,
+     "6": 0.0,
+     "7": 0.01,
+     "8": 0.03
+    }
+   },
+   {
+    "date": "2027-01-13",
+    "rmm1": -0.16,
+    "rmm2": -0.33,
+    "mjo_faible": 0.73,
+    "phases": {
+     "1": 0.07,
+     "2": 0.09,
+     "3": 0.05,
+     "4": 0.02,
+     "5": 0.01,
+     "6": 0.0,
+     "7": 0.01,
+     "8": 0.03
+    }
+   },
+   {
+    "date": "2027-01-14",
+    "rmm1": -0.12,
+    "rmm2": -0.12,
+    "mjo_faible": 0.64,
+    "phases": {
+     "1": 0.07,
+     "2": 0.07,
+     "3": 0.05,
+     "4": 0.04,
+     "5": 0.02,
+     "6": 0.02,
+     "7": 0.04,
+     "8": 0.05
+    }
+   },
+   {
+    "date": "2027-01-15",
+    "rmm1": -0.1,
+    "rmm2": 0.01,
+    "mjo_faible": 0.63,
+    "phases": {
+     "1": 0.06,
+     "2": 0.05,
+     "3": 0.04,
+     "4": 0.04,
+     "5": 0.03,
+     "6": 0.04,
+     "7": 0.06,
+     "8": 0.06
+    }
+   },
+   {
+    "date": "2027-01-16",
+    "rmm1": -0.19,
+    "rmm2": 0.07,
+    "mjo_faible": 0.6,
+    "phases": {
+     "1": 0.07,
+     "2": 0.05,
+     "3": 0.03,
+     "4": 0.03,
+     "5": 0.03,
+     "6": 0.04,
+     "7": 0.07,
+     "8": 0.08
+    }
+   },
+   {
+    "date": "2027-01-17",
+    "rmm1": -0.31,
+    "rmm2": 0.09,
+    "mjo_faible": 0.56,
+    "phases": {
+     "1": 0.09,
+     "2": 0.05,
+     "3": 0.03,
+     "4": 0.02,
+     "5": 0.02,
+     "6": 0.04,
+     "7": 0.08,
+     "8": 0.1
+    }
+   },
+   {
+    "date": "2027-01-18",
+    "rmm1": -0.46,
+    "rmm2": 0.08,
+    "mjo_faible": 0.52,
+    "phases": {
+     "1": 0.12,
+     "2": 0.06,
+     "3": 0.03,
+     "4": 0.02,
+     "5": 0.02,
+     "6": 0.03,
+     "7": 0.08,
+     "8": 0.13
+    }
+   },
+   {
+    "date": "2027-01-19",
+    "rmm1": -0.57,
+    "rmm2": -0.02,
+    "mjo_faible": 0.48,
+    "phases": {
+     "1": 0.15,
+     "2": 0.07,
+     "3": 0.03,
+     "4": 0.02,
+     "5": 0.01,
+     "6": 0.02,
+     "7": 0.07,
+     "8": 0.15
+    }
+   }
+  ],
+  "fiabilite": {
+   "phase_exacte_si_active": [
+    0.84,
+    0.63,
+    0.42
+   ],
+   "phase_a_une_pres_si_active": [
+    1.0,
+    0.98,
+    0.8
+   ],
+   "remarque": "Par semaine, tests sur 91 prévisions passées. La semaine 3 est nettement moins sûre."
+  }
+ },
+ "regime_europe": {
+  "date": "2026-12-27",
+  "regime": "Dorsale atlantique",
+  "accord": 0.342,
+  "marque": true,
+  "derniers_jours": [
+   {
+    "date": "2026-12-18",
+    "regime": "NAO+",
+    "accord": 0.578
+   },
+   {
+    "date": "2026-12-19",
+    "regime": "NAO+",
+    "accord": 0.229
+   },
+   {
+    "date": "2026-12-20",
+    "regime": "NAO+",
+    "accord": 0.221
+   },
+   {
+    "date": "2026-12-21",
+    "regime": "NAO+",
+    "accord": 0.15
+   },
+   {
+    "date": "2026-12-22",
+    "regime": "Blocage scandinave",
+    "accord": 0.073
+   },
+   {
+    "date": "2026-12-23",
+    "regime": "NAO+",
+    "accord": 0.24
+   },
+   {
+    "date": "2026-12-24",
+    "regime": "NAO+",
+    "accord": 0.257
+   },
+   {
+    "date": "2026-12-25",
+    "regime": "NAO+",
+    "accord": 0.227
+   },
+   {
+    "date": "2026-12-26",
+    "regime": "NAO+",
+    "accord": 0.365
+   },
+   {
+    "date": "2026-12-27",
+    "regime": "Dorsale atlantique",
+    "accord": 0.342
+   }
+  ]
+ },
+ "effet_mjo_sur_europe": {
+  "mesure": "écart de fréquence en points de %, par rapport à la normale d'hiver, après une phase active",
+  "portee": "Effet réel mais modeste : il déplace les probabilités, il ne permet pas à lui seul de prévoir un régime.",
+  "significatifs": [
+   {
+    "phase": 1,
+    "jours_apres": "10-14",
+    "regime": "Dorsale atlantique",
+    "normale": 22.1,
+    "ecart": -8.0
+   },
+   {
+    "phase": 2,
+    "jours_apres": "0-4",
+    "regime": "Dorsale atlantique",
+    "normale": 22.1,
+    "ecart": -6.5
+   },
+   {
+    "phase": 2,
+    "jours_apres": "5-9",
+    "regime": "Blocage scandinave",
+    "normale": 26.9,
+    "ecart": 6.9
+   },
+   {
+    "phase": 2,
+    "jours_apres": "5-9",
+    "regime": "Dorsale atlantique",
+    "normale": 22.1,
+    "ecart": -8.7
+   },
+   {
+    "phase": 2,
+    "jours_apres": "10-14",
+    "regime": "Blocage scandinave",
+    "normale": 26.9,
+    "ecart": 6.6
+   },
+   {
+    "phase": 2,
+    "jours_apres": "10-14",
+    "regime": "Dorsale atlantique",
+    "normale": 22.1,
+    "ecart": -7.7
+   },
+   {
+    "phase": 2,
+    "jours_apres": "15-19",
+    "regime": "NAO+",
+    "normale": 31.7,
+    "ecart": 6.9
+   },
+   {
+    "phase": 2,
+    "jours_apres": "20-25",
+    "regime": "NAO+",
+    "normale": 31.7,
+    "ecart": 8.4
+   },
+   {
+    "phase": 2,
+    "jours_apres": "20-25",
+    "regime": "NAO−",
+    "normale": 19.3,
+    "ecart": -8.4
+   },
+   {
+    "phase": 3,
+    "jours_apres": "0-4",
+    "regime": "Blocage scandinave",
+    "normale": 26.9,
+    "ecart": 7.0
+   },
+   {
+    "phase": 3,
+    "jours_apres": "0-4",
+    "regime": "Dorsale atlantique",
+    "normale": 22.1,
+    "ecart": -6.6
+   },
+   {
+    "phase": 3,
+    "jours_apres": "5-9",
+    "regime": "NAO+",
+    "normale": 31.7,
+    "ecart": 6.9
+   },
+   {
+    "phase": 3,
+    "jours_apres": "5-9",
+    "regime": "Dorsale atlantique",
+    "normale": 22.1,
+    "ecart": -7.8
+   },
+   {
+    "phase": 3,
+    "jours_apres": "10-14",
+    "regime": "NAO+",
+    "normale": 31.7,
+    "ecart": 10.3
+   },
+   {
+    "phase": 3,
+    "jours_apres": "10-14",
+    "regime": "NAO−",
+    "normale": 19.3,
+    "ecart": -6.1
+   },
+   {
+    "phase": 3,
+    "jours_apres": "10-14",
+    "regime": "Dorsale atlantique",
+    "normale": 22.1,
+    "ecart": -5.7
+   },
+   {
+    "phase": 3,
+    "jours_apres": "15-19",
+    "regime": "NAO+",
+    "normale": 31.7,
+    "ecart": 8.5
+   },
+   {
+    "phase": 3,
+    "jours_apres": "15-19",
+    "regime": "NAO−",
+    "normale": 19.3,
+    "ecart": -9.3
+   },
+   {
+    "phase": 3,
+    "jours_apres": "20-25",
+    "regime": "NAO−",
+    "normale": 19.3,
+    "ecart": -7.8
+   },
+   {
+    "phase": 4,
+    "jours_apres": "0-4",
+    "regime": "NAO+",
+    "normale": 31.7,
+    "ecart": 8.2
+   },
+   {
+    "phase": 4,
+    "jours_apres": "5-9",
+    "regime": "NAO+",
+    "normale": 31.7,
+    "ecart": 10.0
+   },
+   {
+    "phase": 4,
+    "jours_apres": "5-9",
+    "regime": "NAO−",
+    "normale": 19.3,
+    "ecart": -7.8
+   },
+   {
+    "phase": 4,
+    "jours_apres": "10-14",
+    "regime": "NAO−",
+    "normale": 19.3,
+    "ecart": -7.9
+   },
+   {
+    "phase": 4,
+    "jours_apres": "15-19",
+    "regime": "NAO−",
+    "normale": 19.3,
+    "ecart": -6.9
+   },
+   {
+    "phase": 4,
+    "jours_apres": "15-19",
+    "regime": "Dorsale atlantique",
+    "normale": 22.1,
+    "ecart": 5.8
+   },
+   {
+    "phase": 5,
+    "jours_apres": "0-4",
+    "regime": "NAO+",
+    "normale": 31.7,
+    "ecart": 6.4
+   },
+   {
+    "phase": 5,
+    "jours_apres": "0-4",
+    "regime": "NAO−",
+    "normale": 19.3,
+    "ecart": -7.9
+   },
+   {
+    "phase": 5,
+    "jours_apres": "5-9",
+    "regime": "NAO−",
+    "normale": 19.3,
+    "ecart": -8.1
+   },
+   {
+    "phase": 5,
+    "jours_apres": "20-25",
+    "regime": "Blocage scandinave",
+    "normale": 26.9,
+    "ecart": -6.2
+   },
+   {
+    "phase": 6,
+    "jours_apres": "0-4",
+    "regime": "Blocage scandinave",
+    "normale": 26.9,
+    "ecart": 5.3
+   },
+   {
+    "phase": 6,
+    "jours_apres": "5-9",
+    "regime": "NAO+",
+    "normale": 31.7,
+    "ecart": -6.4
+   },
+   {
+    "phase": 6,
+    "jours_apres": "10-14",
+    "regime": "NAO+",
+    "normale": 31.7,
+    "ecart": -9.1
+   },
+   {
+    "phase": 6,
+    "jours_apres": "10-14",
+    "regime": "NAO−",
+    "normale": 19.3,
+    "ecart": 9.1
+   },
+   {
+    "phase": 6,
+    "jours_apres": "15-19",
+    "regime": "NAO−",
+    "normale": 19.3,
+    "ecart": 10.2
+   },
+   {
+    "phase": 6,
+    "jours_apres": "15-19",
+    "regime": "Blocage scandinave",
+    "normale": 26.9,
+    "ecart": -6.2
+   },
+   {
+    "phase": 6,
+    "jours_apres": "20-25",
+    "regime": "NAO−",
+    "normale": 19.3,
+    "ecart": 9.3
+   },
+   {
+    "phase": 7,
+    "jours_apres": "5-9",
+    "regime": "NAO−",
+    "normale": 19.3,
+    "ecart": 7.6
+   },
+   {
+    "phase": 7,
+    "jours_apres": "10-14",
+    "regime": "NAO−",
+    "normale": 19.3,
+    "ecart": 9.2
+   },
+   {
+    "phase": 7,
+    "jours_apres": "15-19",
+    "regime": "NAO−",
+    "normale": 19.3,
+    "ecart": 10.6
+   },
+   {
+    "phase": 7,
+    "jours_apres": "20-25",
+    "regime": "NAO−",
+    "normale": 19.3,
+    "ecart": 8.1
+   },
+   {
+    "phase": 8,
+    "jours_apres": "0-4",
+    "regime": "NAO+",
+    "normale": 31.7,
+    "ecart": -6.7
+   },
+   {
+    "phase": 8,
+    "jours_apres": "10-14",
+    "regime": "NAO−",
+    "normale": 19.3,
+    "ecart": 7.0
+   },
+   {
+    "phase": 8,
+    "jours_apres": "15-19",
+    "regime": "NAO−",
+    "normale": 19.3,
+    "ecart": 7.5
+   }
+  ]
+ },
+ "sources": [
+  "CEPMMT",
+  "NOAA",
+  "ERA5 (Copernicus)",
+  "calage sur le RMM du Bureau of Meteorology"
+ ]
+}
