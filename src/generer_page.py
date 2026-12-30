@@ -1,7 +1,7 @@
-"""Construit docs/index.html, docs/synthese.json et les graphiques à partir de data/rmm.csv."""
+"""Construit docs/index.html, docs/synthese.json, la situation du README et les graphiques à partir de data/rmm.csv."""
 import json
 import sys
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 from pathlib import Path
 
 import numpy as np
@@ -17,6 +17,7 @@ from calculer_rmm import DONNEES, lire_rmm
 from etat import date_fr, nombre
 
 PAGE = Path(__file__).resolve().parent.parent / "docs" / "index.html"
+README = PAGE.parent.parent / "README.md"
 RETARD_MAX = 3  # jours avant d'afficher un avertissement
 
 def section_previsions(rmm, maintenant, dossier):
@@ -213,6 +214,33 @@ Calage : réanalyse ERA5 (contient des informations modifiées du service Copern
 """
 
 
+def situation(s):
+    """Situation actuelle en Markdown, pour la page d'accueil du dépôt. Les images viennent du site ; le suffixe évite les copies périmées."""
+    site, v, o = s["page"], s["genere_le"].replace("-", "").replace(":", ""), s["observation"]
+    prevision, regime = s["prevision"], s["regime_europe"]
+
+    def image(nom, texte, largeur):
+        return f'<a href="{site}"><img src="{site}{nom}.png?{v}" width="{largeur}" alt="{texte}"></a>'
+
+    points = [f"- **Le {date_fr(date.fromisoformat(o['date']))}** : {o['titre']}, amplitude {nombre(o['amplitude'])} (active à partir de 1)"]
+    images = image("diagramme_phase", f"Diagramme de phase de la MJO : {o['titre']}", "49%")
+    if prevision:
+        semaines = ", ".join(f"{100 * w['probabilite_mjo_active']:.0f} %" for w in prevision["semaines"])
+        points.append(f"- **Trois semaines à venir** : {prevision['titre']}. Probabilité d’une MJO active : {semaines}")
+        images += "\n" + image("prevision", f"Trajectoires prévues : {prevision['titre']}", "49%")
+    if regime:
+        points.append(f"- **Régime de temps en Europe** : {regime['regime'] if regime['marque'] else 'peu marqué'}, le {date_fr(date.fromisoformat(regime['date']))}")
+        images += "\n\n" + image("regime", "Régime de temps en Europe", "100%")
+    return "\n".join(points) + f"\n\n**[Tous les graphiques et le détail]({site})**\n\n{images}"
+
+
+def ecrire_readme(s, fichier=README):
+    """Remplace le texte situé entre les deux repères du README."""
+    debut, fin = "<!-- situation -->", "<!-- /situation -->"
+    avant, reste = fichier.read_text(encoding="utf-8").split(debut)
+    fichier.write_text(f"{avant}{debut}\n{situation(s)}\n{fin}{reste.split(fin)[1]}", encoding="utf-8")
+
+
 def main():
     r, maintenant = lire_rmm(), datetime.now(timezone.utc)
     jours = [(l.Index.date(), l.rmm1, l.rmm2, l.phase, l.amplitude, l.provisoire) for l in r.itertuples()]
@@ -232,6 +260,7 @@ def main():
         "sources": ["CEPMMT", "NOAA", "ERA5 (Copernicus)", "calage sur le RMM du Bureau of Meteorology"],
     }
     (PAGE.parent / "synthese.json").write_text(json.dumps(synthese, ensure_ascii=False, indent=1), encoding="utf-8")
+    ecrire_readme(synthese)
     print(f"Page écrite : {PAGE}", "avec prévisions" if previsions else "sans prévisions")
     return 0
 

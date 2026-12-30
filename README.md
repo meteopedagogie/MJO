@@ -1,6 +1,23 @@
 # MJO
 
-Suivi quotidien de l'oscillation de Madden-Julian, par Météo Pédagogie.
+Suivi quotidien de l'oscillation de Madden-Julian, par Météo Pédagogie ([@MeteoPedagogie](https://x.com/MeteoPedagogie)).
+
+## Situation actuelle
+
+<!-- situation -->
+- **Le 29 décembre 2026** : MJO peu active, amplitude 0,71 (active à partir de 1)
+- **Trois semaines à venir** : MJO prévue faible, puis incertaine. Probabilité d’une MJO active : 19 %, 18 %, 41 %
+- **Régime de temps en Europe** : NAO+, le 29 décembre 2026
+
+**[Tous les graphiques et le détail](https://meteopedagogie.github.io/MJO/)**
+
+<a href="https://meteopedagogie.github.io/MJO/"><img src="https://meteopedagogie.github.io/MJO/diagramme_phase.png?20261230T1921Z" width="49%" alt="Diagramme de phase de la MJO : MJO peu active"></a>
+<a href="https://meteopedagogie.github.io/MJO/"><img src="https://meteopedagogie.github.io/MJO/prevision.png?20261230T1921Z" width="49%" alt="Trajectoires prévues : MJO prévue faible, puis incertaine"></a>
+
+<a href="https://meteopedagogie.github.io/MJO/"><img src="https://meteopedagogie.github.io/MJO/regime.png?20261230T1921Z" width="100%" alt="Régime de temps en Europe"></a>
+<!-- /situation -->
+
+## Fonctionnement
 
 Chaque jour, GitHub Actions télécharge l'OLR observée (NOAA) et les analyses de vent du CEPMMT (IFS) et de la NOAA (GFS), recalcule l'indice RMM selon Wheeler et Hendon (2004) jusqu'à la veille, met à jour `data/rmm.csv` (depuis 1991) et publie https://meteopedagogie.github.io/MJO/. Ce n'est pas l'indice officiel du Bureau of Meteorology.
 
@@ -14,7 +31,7 @@ Chaque jour, GitHub Actions télécharge l'OLR observée (NOAA) et les analyses 
 - `src/verifier.py` et `src/evaluer.py` : suivi quotidien et scores des prévisions passées
 - `src/calibrer.py` et `src/statistique.py` : calibration quotidienne et modèle statistique
 - `src/z500.py`, `src/regimes.py` et `src/apprendre_regimes.py` : régimes de temps en Europe et lien avec la MJO
-- `src/generer_page.py` : page `docs/index.html` et synthèse `docs/synthese.json`
+- `src/generer_page.py` : page `docs/index.html`, synthèse `docs/synthese.json` et situation actuelle ci-dessus
 - `.github/workflows/quotidien.yml` : exécution quotidienne
 - `TODO.md` : décisions et prochaines étapes
 

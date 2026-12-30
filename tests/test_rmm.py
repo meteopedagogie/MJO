@@ -17,7 +17,7 @@ import rmm
 import statistique
 import verifier
 from calculer_rmm import DECIMALES, calculer, charger_modele, lire_bande, lire_rmm, series_observees
-from generer_page import construire
+from generer_page import construire, ecrire_readme
 
 
 class TestRMM(unittest.TestCase):
@@ -148,6 +148,19 @@ class TestRMM(unittest.TestCase):
         archive = regimes.lire_regimes()["regime"]
         if jour in archive.index:
             self.assertEqual(int(dernier[0]), int(archive[jour]))
+
+    def test_readme(self):
+        s = {"page": "https://exemple/", "genere_le": "2026-12-30T10:23Z", "prevision": None, "regime_europe": None,
+             "observation": {"date": "2026-12-29", "titre": "MJO peu active", "amplitude": 0.71}}
+        with tempfile.TemporaryDirectory() as d:
+            f = Path(d) / "README.md"
+            f.write_text("Début\n<!-- situation -->\nancien\n<!-- /situation -->\nFin\n", encoding="utf-8")
+            for _ in range(2):  # relancer ne duplique rien
+                ecrire_readme(s, f)
+            texte = f.read_text(encoding="utf-8")
+        self.assertNotIn("ancien", texte)
+        self.assertEqual(texte.count("MJO peu active, amplitude 0,71"), 1)
+        self.assertTrue(texte.startswith("Début") and texte.endswith("Fin\n"))
 
 
 if __name__ == "__main__":
