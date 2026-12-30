@@ -294,7 +294,8 @@ def carte_regime(r, reg, anomalie):
     c = ax.contourf(z500.LONGITUDES, z500.LATITUDES, anomalie, niveaux, cmap=teintes, extend="both",
                     norm=matplotlib.colors.TwoSlopeNorm(0, -360, 360))
     for polygone in json.loads((DOCS.parent / "carto" / "terres.json").read_text(encoding="utf-8")):
-        q = np.array(polygone)
+        q = np.array(polygone, dtype=float)
+        q[1:][np.abs(np.diff(q[:, 0])) > 180] = np.nan  # côtes qui franchissent la ligne de changement de date
         ax.plot(q[:, 0], q[:, 1], color="#44515c", lw=0.7)
     ax.set(xlim=(-90, 40), ylim=(20, 80), xticks=[], yticks=[], aspect=1.55)
     ax.spines[:].set_color(TRAIT)
