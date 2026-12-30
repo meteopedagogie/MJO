@@ -9,8 +9,10 @@ import tempfile
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 import etat
 import graphiques
+import pandas as pd
+import prevoir
 import rmm
-from calculer_rmm import DECIMALES, calculer, charger_modele, lire_bande, lire_rmm
+from calculer_rmm import DECIMALES, calculer, charger_modele, lire_bande, lire_rmm, series_observees
 from generer_page import construire
 
 
@@ -81,6 +83,27 @@ class TestRMM(unittest.TestCase):
     def test_graphiques(self):
         with tempfile.TemporaryDirectory() as dossier:
             graphiques.creer(lire_rmm(), Path(dossier))
+            self.assertEqual(len(list(Path(dossier).glob("*.png"))), 2)
+
+    def test_prevision_parfaite(self):
+        # Une « prévision » égale aux observations doit redonner exactement le RMM observé.
+        modele, series = charger_modele(), series_observees({c: lire_bande(c) for c in DECIMALES})
+        run = pd.Timestamp("2026-12-01")
+        x = np.stack([series[c][run:].iloc[:15].to_numpy() for c in rmm.CHAMPS], axis=1)[None]
+        r = prevoir.convertir(x, run, series, modele, np.zeros((15, 3, 144)))[0]
+        attendu = calculer({c: lire_bande(c) for c in DECIMALES}, modele)[["rmm1", "rmm2"]][run:].iloc[:15]
+        self.assertLess(np.abs(r - attendu.to_numpy()).max(), 1e-3)
+
+    def test_combinaison(self):
+        run = pd.Timestamp("2026-12-01")
+        cep, gefs = (run, np.full((5, 15, 2), (0.1, -2.0))), (run, np.zeros((3, 35, 2)))
+        p = prevoir.combiner(cep, gefs, run - pd.Timedelta(days=1))
+        self.assertEqual(len(p), 14)
+        self.assertAlmostEqual(p[3].iloc[0], 0.75)
+        self.assertAlmostEqual(p[0].iloc[0], 0.25)
+        self.assertTrue(np.allclose(p[list(range(9))].sum(axis=1), 1))
+        with tempfile.TemporaryDirectory() as dossier:
+            graphiques.creer_previsions(lire_rmm(), cep, gefs, p, etat.titre_prevision(0.7, 0.5), Path(dossier))
             self.assertEqual(len(list(Path(dossier).glob("*.png"))), 2)
 
 

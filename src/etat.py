@@ -72,3 +72,15 @@ def reperes(dates, pas=3):
         sortie[i] = date_courte(j) if complet else str(j.day)
         mois = j.month
     return sortie
+
+
+def avis(probabilite):
+    """Seuils sur la probabilité moyenne de MJO active d'une semaine."""
+    return "active" if probabilite >= 0.6 else "faible" if probabilite <= 0.4 else "incertaine"
+
+
+def titre_prevision(semaine1, semaine2):
+    a, b = avis(semaine1), avis(semaine2)
+    if a == b:
+        return "Évolution incertaine de la MJO" if a == "incertaine" else f"MJO prévue {a}"
+    return f"MJO prévue {a}, puis {b}"

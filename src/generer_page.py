@@ -3,15 +3,46 @@ import sys
 from datetime import datetime, timezone
 from pathlib import Path
 
+import pandas as pd
+
 import etat
 import graphiques
+import prevoir
 from calculer_rmm import lire_rmm
 from etat import date_fr, nombre
 
 PAGE = Path(__file__).resolve().parent.parent / "docs" / "index.html"
 RETARD_MAX = 3  # jours avant d'afficher un avertissement
 
-def construire(jours, maintenant):
+def section_previsions(rmm, maintenant, dossier):
+    """Crée les visuels de prévision et renvoie leur section, vide si un modèle manque depuis trop longtemps."""
+    aujourdhui = pd.Timestamp(maintenant.date())
+    cep, gefs = (prevoir.dernier(nom, aujourdhui) for nom in prevoir.RUNS)
+    if not cep or not gefs:
+        return ""
+    p = prevoir.combiner(cep, gefs, rmm.index[-1])
+    if len(p) < 10:
+        return ""
+    active = 1 - p[0]
+    s1, s2 = active.iloc[:7].mean(), active.iloc[7:].mean()
+    titre = etat.titre_prevision(s1, s2)
+    graphiques.creer_previsions(rmm, cep, gefs, p, titre, dossier)
+    v = f"{cep[0]:%Y%m%d}"
+    return f"""<section>
+<h2>Prévision à deux semaines</h2>
+<p class="titre">{titre}</p>
+<p>Probabilité moyenne d’une MJO active : <strong>{100 * s1:.0f} %</strong> du {date_fr(p.index[0], False)} au {date_fr(p.index[6], False)},
+puis <strong>{100 * s2:.0f} %</strong> jusqu’au {date_fr(p.index[-1], False)}.</p>
+<a href="prevision.png"><img src="prevision.png?{v}" width="1200" height="1420" alt="Trajectoires prévues de la MJO par les modèles européen et américain. {titre}."></a>
+<a href="probabilites.png"><img src="probabilites.png?{v}" width="1600" height="1120" alt="Probabilité quotidienne de chaque phase de la MJO et d’une MJO faible."></a>
+<p class="discret">Prévisions initialisées le {date_fr(cep[0], False)} (CEPMMT, 50 scénarios) et le {date_fr(gefs[0], False)} (NOAA, 31 scénarios).
+Sur 91 prévisions passées, la phase d’une MJO active était exacte 84 % du temps la première semaine et 64 % la deuxième, et presque toujours juste à une phase près.
+Au-delà de 14 jours, la trajectoire américaine n’est qu’une tendance.
+Autre avis à consulter : la <a href="https://www.bom.gov.au/climate/mjo/">prévision du Bureau of Meteorology</a>.</p>
+</section>"""
+
+
+def construire(jours, maintenant, previsions=""):
     jour, rmm1, rmm2, phase, amplitude, provisoire = jours[-1]
     retard = (maintenant.date() - jour).days
     alerte = (f'<p class="alerte">⚠️ Dernière donnée disponible il y a {retard} jours : '
@@ -69,6 +100,7 @@ header img {{ width:48px; margin:0; border-radius:50%; }}
 <p>{detail}</p>
 <p class="discret">Amplitude {nombre(amplitude)} (MJO active à partir de 1), {'valeur provisoire' if provisoire else 'observation'} du {date_fr(jour)}.</p>
 </section>
+{previsions}
 <section>
 <h2>Diagramme de phase, 40 derniers jours</h2>
 <a href="diagramme_phase.png"><img src="diagramme_phase.png?{jour:%Y%m%d}" width="1200" height="1360" alt="Trajectoire de la MJO dans le diagramme de phase du RMM. {titre} le {date_fr(jour)}, amplitude {nombre(amplitude)}."></a>
@@ -104,11 +136,13 @@ Calage : réanalyse ERA5 (contient des informations modifiées du service Copern
 
 
 def main():
-    jours = [(l.Index.date(), l.rmm1, l.rmm2, l.phase, l.amplitude, l.provisoire) for l in lire_rmm().itertuples()]
+    r, maintenant = lire_rmm(), datetime.now(timezone.utc)
+    jours = [(l.Index.date(), l.rmm1, l.rmm2, l.phase, l.amplitude, l.provisoire) for l in r.itertuples()]
     PAGE.parent.mkdir(exist_ok=True)
-    graphiques.creer(lire_rmm())
-    PAGE.write_text(construire(jours, datetime.now(timezone.utc)), encoding="utf-8")
-    print(f"Page écrite : {PAGE}")
+    graphiques.creer(r)
+    previsions = section_previsions(r, maintenant, PAGE.parent)
+    PAGE.write_text(construire(jours, maintenant, previsions), encoding="utf-8")
+    print(f"Page écrite : {PAGE}", "avec prévisions" if previsions else "sans prévisions")
     return 0
 
 

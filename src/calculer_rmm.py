@@ -80,16 +80,23 @@ def charger_modele():
         return dict(m)
 
 
-def calculer(bandes, modele):
-    """RMM des jours où les vents et les 120 jours précédents sont disponibles."""
-    fin_cbo = bandes["olr"].index[-1]
+def series_observees(bandes):
+    """{champ: série quotidienne} : OLR observée puis moyenne des modèles, vents moyens des modèles."""
     prevue = moyenne_modeles(bandes, "olr")
-    series = {"olr": pd.concat([bandes["olr"], prevue[prevue.index > fin_cbo]]),
+    series = {"olr": pd.concat([bandes["olr"], prevue[prevue.index > bandes["olr"].index[-1]]]),
               "u850": moyenne_modeles(bandes, "u850"), "u200": moyenne_modeles(bandes, "u200")}
     dates = pd.date_range(max(b.index[0] for b in series.values()), min(b.index[-1] for b in series.values()))
-    champs = {c: b.reindex(dates).interpolate(limit=3).to_numpy() for c, b in series.items()}
-    if any(np.isnan(x).any() for x in champs.values()):
+    series = {c: b.reindex(dates).interpolate(limit=3) for c, b in series.items()}
+    if any(b.isna().any(axis=None) for b in series.values()):
         raise ValueError("plus de 3 jours consécutifs manquants dans les données")
+    return series
+
+
+def calculer(bandes, modele):
+    """RMM des jours où les vents et les 120 jours précédents sont disponibles."""
+    fin_cbo, series = bandes["olr"].index[-1], series_observees(bandes)
+    dates = series["olr"].index
+    champs = {c: b.to_numpy() for c, b in series.items()}
     r = pd.DataFrame(rmm.calculer(champs, dates.dayofyear, modele), index=dates, columns=["rmm1", "rmm2"]).dropna()
     r["phase"], r["amplitude"] = rmm.phases(r.to_numpy()), np.hypot(r["rmm1"], r["rmm2"])
     r["provisoire"] = (r.index > fin_cbo).astype(int)

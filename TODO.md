@@ -15,6 +15,10 @@ Mémoire du projet entre les sessions. Note de cadrage : https://claude.ai/artif
 - Essayé puis écarté : VPM et ROMI de la NOAA ; vents ERA5 au quotidien (6 jours de retard).
 - CEPMMT ajouté le 30 décembre 2026 : précision équivalente à celle du GFS seul (0,997 en 2026), mais deux sources indépendantes et un secours si l'une manque.
 - Le diagramme de prévision du BoM trace en gris l'analyse du modèle ACCESS-S2, pas le RMM officiel. Sur 8 jours de décembre 2026, elle s'écarte du RMM officiel de 0,39 en moyenne, contre 0,19 pour notre indice.
+- Prévisions (`src/prevoir.py`, `src/previsions.py`) : CEPMMT ENS (50 scénarios, 15 jours, run du jour) et NOAA GEFS (31 scénarios, 35 jours, run de la veille), convertis en RMM avec notre méthode. Biais par échéance mesuré sur 91 prévisions passées (`data/biais_previsions.npz`). Archive quotidienne de tous les scénarios dans `data/previsions/`.
+- Qualité contre le RMM officiel (91 runs, mars 2025 à novembre 2026, validation croisée, corrélation bivariée) : jour 5 environ 0,95, jour 10 : 0,89 (CEPMMT) et 0,81 (GEFS), jour 14 : 0,80 et 0,72 ; GEFS jour 20 : 0,63, jour 28 : 0,55. Poids retenus : 75 % CEPMMT, 25 % GEFS.
+- Probabilités de MJO active fiables jusqu'à 14 jours ; au-delà, le GEFS seul (trop dispersé) ne fait pas mieux que la climatologie, donc rien n'est publié.
+- ACCESS-S2 (BoM) : prévisions non téléchargeables automatiquement. Prévision du 28 décembre 2026 lue sur image : amplitude 1,6 le 2 janvier, 2,7 le 7, 3,2 le 12, alors que CEPMMT et GEFS restent sous 1 en moyenne. À vérifier après coup.
 - Le fichier du BoM ayant servi au test a été fourni à la main ; il ne doit pas être déposé ici (redistribution non autorisée).
 - RMM officiel, consultable à la main : `https://www.bom.gov.au/clim_data/IDCKGEM000/rmm.74toRealtime.txt`. L'ancienne adresse (`/climate/mjo/graphics/`) s'arrête en février 2024.
 - Cas limites (`src/etat.py`) : « limite » entre 0,9 et 1,1 d'amplitude ; deux phases affichées à moins de 3° d'une frontière. Marges tirées de la comparaison au BoM.
@@ -24,7 +28,7 @@ Mémoire du projet entre les sessions. Note de cadrage : https://claude.ai/artif
 - [x] 0. Fondation : calcul quotidien et page https://meteopedagogie.github.io/MJO/
 - [x] 1. RMM maison : recalcul validé contre le BoM, disponible jusqu'à la veille
 - [x] 2. Observation : diagramme de phase des 40 derniers jours, amplitude, cas limites (frontière de phase, seuil de 1), visuels pour X
-- [ ] 3. Prévisions des modèles : RMM prévu calculé avec `src/rmm.py` (GFS et GEFS, CEPMMT), moyenne et dispersion ; archiver les prévisions dès le premier jour
+- [x] 3. Prévisions des modèles : RMM prévu calculé avec `src/rmm.py` (GFS et GEFS, CEPMMT), moyenne et dispersion ; archiver les prévisions dès le premier jour
 - [ ] 4. Régimes de temps : fréquences après chaque phase depuis 1991, puis perspective à 2 à 3 semaines pour l'Europe
 - [ ] 5. Vérification : scores par modèle et par échéance
 - [ ] 6. Auto-amélioration : corrections et pondérations adaptatives, ENSO, vortex polaire, modèle statistique

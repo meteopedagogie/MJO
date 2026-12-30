@@ -17,11 +17,12 @@ permissions:
 jobs:
   donnees:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 40
     permissions:
       contents: write
     outputs:
       rmm: ${{ steps.rmm.outcome }}
+      previsions: ${{ steps.previsions.outcome }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
@@ -35,6 +36,10 @@ jobs:
         id: rmm
         continue-on-error: true
         run: python src/calculer_rmm.py
+      - name: Calculer les prévisions
+        id: previsions
+        continue-on-error: true
+        run: python src/prevoir.py
       - name: Générer la page
         run: python src/generer_page.py
       - name: Enregistrer les données
@@ -62,9 +67,9 @@ jobs:
 
   alerte:
     needs: donnees
-    if: always() && needs.donnees.outputs.rmm == 'failure'
+    if: always() && (needs.donnees.outputs.rmm == 'failure' || needs.donnees.outputs.previsions == 'failure')
     runs-on: ubuntu-latest
     steps:
       - run: |
-          echo "::error::Mise à jour du RMM incomplète : les données précédentes sont conservées."
+          echo "::error::Mise à jour du RMM ou des prévisions incomplète : les données précédentes sont conservées."
           exit 1

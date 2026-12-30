@@ -15,7 +15,9 @@ DOCS = Path(__file__).resolve().parent.parent / "docs"
 JOURS = 40
 ENCRE, DISCRET, TRAIT = "#14202b", "#5b6873", "#c9d2d9"
 ACCENT, ZONE = "#0b6b8a", "#eef3f6"
+EUROPE, AMERIQUE = "#c2410c", "#6d4bb3"
 SOURCES = "Sources : CEPMMT, NOAA\nCalage : ERA5 (Copernicus), BoM"
+SOURCES_PREVISION = "Sources : CEPMMT (ENS), NOAA (GEFS)\nCalage : ERA5 (Copernicus), BoM"
 SIGNATURE = "Réalisation : @MeteoPedagogie"
 for police in (DOCS.parent / "polices").glob("*.otf"):
     font_manager.fontManager.addfont(police)
@@ -27,12 +29,12 @@ def periode(r):
     return f"Du {etat.date_fr(r.index[0], r.index[0].year != r.index[-1].year)} au {etat.date_fr(r.index[-1])}"
 
 
-def entete(fig, r, sous_titre):
+def entete(fig, r, sous_titre, titre=None, sources=SOURCES):
     d, grand = r.iloc[-1], fig.get_figheight() > 5
-    fig.text(0.04, 0.957, etat.titre(d.rmm1, d.rmm2, int(d.phase), d.amplitude), fontsize=20, weight="bold", va="center")
-    fig.text(0.04, 0.912 if grand else 0.87, sous_titre, fontsize=12, color=DISCRET, va="center")
+    fig.text(0.04, 0.957, titre or etat.titre(d.rmm1, d.rmm2, int(d.phase), d.amplitude), fontsize=20, weight="bold", va="center")
+    fig.text(0.04, 0.957 - 0.34 / fig.get_figheight(), sous_titre, fontsize=12, color=DISCRET, va="center")
     y = 0.035 if grand else 0.055
-    fig.text(0.04, y, SOURCES, fontsize=9, color=DISCRET, va="center", linespacing=1.35)
+    fig.text(0.04, y, sources, fontsize=9, color=DISCRET, va="center", linespacing=1.35)
     signer(fig, 0.97, y, SIGNATURE, ha="right", va="center", fontsize=12, fontweight="bold", color=ENCRE, echelle=2.2)
 
 
@@ -43,11 +45,8 @@ def points(ax, x, y, provisoire, couleurs, taille=26):
     ax.scatter(x[p], y[p], s=taille[p], facecolor="white", edgecolor=couleurs[p], linewidth=1.6, zorder=4)
 
 
-def diagramme(r):
-    """Trajectoire dans le plan (RMM1, RMM2) : clair pour les jours anciens, foncé pour les récents."""
-    fig = plt.figure(figsize=(6, 6.8))
-    ax = fig.add_axes([0.1, 0.125, 0.8, 0.8 * 6 / 6.8])
-    limite = max(3.0, np.ceil(r.amplitude.max() * 2 + 0.4) / 2)
+def cadre(ax, limite):
+    """Fond du diagramme de phase ; renvoie la position des numéros de phase."""
     ax.set(xlim=(-limite, limite), ylim=(-limite, limite), xticks=[], yticks=[], aspect="equal")
     for a in np.radians([0, 45, 90, 135]):
         bout = limite / max(abs(np.cos(a)), abs(np.sin(a)))
@@ -63,7 +62,58 @@ def diagramme(r):
     for x, y, t, rot in ((0.5, -0.035, "Océan Indien", 0), (1.035, 0.5, "Continent maritime", 270),
                          (0.5, 1.035, "Pacifique ouest", 0), (-0.035, 0.5, "Hémisphère ouest et Afrique", 90)):
         ax.text(x, y, t, transform=ax.transAxes, ha="center", va="center", rotation=rot, fontsize=12)
+    return numeros
 
+
+class Etiquettes:
+    """Place chaque texte là où il gêne le moins les courbes, les numéros de phase et les autres textes."""
+
+    def __init__(self, ax, limite, numeros, courbes):
+        self.ax, self.limite, self.pouce = ax, limite, 2 * limite / 4.8  # unités du graphique par pouce
+        self.prises = [(x, y, 0.13 * self.pouce, 0.15 * self.pouce) for x, y in numeros]
+        self.points = np.vstack([np.column_stack([np.interp(np.linspace(0, len(x) - 1, 12 * len(x)), np.arange(len(x)), v)
+                                                  for v in (x, y)]) for x, y in courbes])
+
+    def placer(self, texte, candidats, taille, **options):
+        demi_l, demi_h, marge = 0.0041 * taille * len(texte) * self.pouce, 0.0095 * taille * self.pouce, 0.05 * self.pouce
+
+        def gene(c):
+            hors = max(abs(c[0]) + demi_l, abs(c[1]) + demi_h) > self.limite * 0.99
+            touche = ((np.abs(self.points[:, 0] - c[0]) < demi_l + marge)
+                      & (np.abs(self.points[:, 1] - c[1]) < demi_h + marge)).sum()
+            choc = sum(abs(x - c[0]) < demi_l + dl and abs(y - c[1]) < demi_h + dh for x, y, dl, dh in self.prises)
+            return 1000 * hors + 200 * choc + 5 * touche + c[2]
+
+        c = min(candidats, key=gene)
+        self.prises.append((c[0], c[1], demi_l, demi_h))
+        t = self.ax.text(c[0], c[1], texte, ha="center", va="center", fontsize=taille, zorder=6, **options)
+        t.set_path_effects([patheffects.withStroke(linewidth=3, foreground="white")])
+        return c[0], c[1]
+
+    def dater(self, x, y, texte, dernier=False, **options):
+        """Écrit une date près du point ; un trait fin la relie si elle est éloignée."""
+        taille = 12 if dernier else 10
+        demi, candidats = 0.0041 * taille * len(texte), []
+        for marge in (0.08, 0.14, 0.22, 0.32, 0.45, 0.6, 0.8):
+            for angle in np.radians(np.arange(0, 360, 15)):
+                candidats.append((x + np.cos(angle) * (marge + demi) * self.pouce,
+                                  y + np.sin(angle) * (marge + 0.08) * self.pouce, 40 * marge))
+        cx, cy = self.placer(texte, candidats, taille, weight="bold" if dernier else "normal", **options)
+        if np.hypot(cx - x, cy - y) > (0.36 + demi) * self.pouce:
+            self.ax.plot([x, cx], [y, cy], color=DISCRET, lw=0.7, zorder=2.5)
+
+    def faible(self):
+        angles = np.radians(np.arange(0, 360, 15))
+        self.placer("faible", [(0.62 * k * np.cos(q), 0.8 * k * np.sin(q), 0) for k in (1, 0.8) for q in angles],
+                    10, color=DISCRET)
+
+
+def diagramme(r):
+    """Trajectoire dans le plan (RMM1, RMM2) : clair pour les jours anciens, foncé pour les récents."""
+    fig = plt.figure(figsize=(6, 6.8))
+    ax = fig.add_axes([0.1, 0.125, 0.8, 0.8 * 6 / 6.8])
+    limite = max(3.0, np.ceil(r.amplitude.max() * 2 + 0.4) / 2)
+    numeros = cadre(ax, limite)
     x, y, n = r.rmm1.to_numpy(), r.rmm2.to_numpy(), len(r)
     couleurs = matplotlib.colors.LinearSegmentedColormap.from_list("t", ["#a9cbd8", ACCENT, "#06374a"])(np.linspace(0, 1, n))
     for i in range(n - 1):
@@ -73,38 +123,11 @@ def diagramme(r):
     points(ax, x, y, r.provisoire.to_numpy(), couleurs, tailles)
     ax.scatter(x[-1], y[-1], s=130, facecolor="white", edgecolor=couleurs[-1], linewidth=3, zorder=5)
 
-    # Une date tous les 3 jours, puis « faible », là où elles gênent le moins ; un trait relie les dates éloignées.
-    courbe = np.column_stack([np.interp(np.linspace(0, n - 1, 12 * n), np.arange(n), v) for v in (x, y)])
-    pouce = 2 * limite / 4.8  # unités du graphique par pouce
-    prises = [(cx, cy, 0.13 * pouce, 0.15 * pouce) for cx, cy in numeros]
-
-    def placer(texte, candidats, taille, **options):
-        demi_l, demi_h = 0.0041 * taille * len(texte) * pouce, 0.0095 * taille * pouce
-        def gene(c):
-            hors = max(abs(c[0]) + demi_l, abs(c[1]) + demi_h) > limite * 0.99
-            touche = ((np.abs(courbe[:, 0] - c[0]) < demi_l + 0.05 * pouce)
-                      & (np.abs(courbe[:, 1] - c[1]) < demi_h + 0.05 * pouce)).sum()
-            choc = sum(abs(px - c[0]) < demi_l + pl and abs(py - c[1]) < demi_h + ph for px, py, pl, ph in prises)
-            return 1000 * hors + 200 * choc + 5 * touche + c[2]
-        c = min(candidats, key=gene)
-        prises.append((c[0], c[1], demi_l, demi_h))
-        t = ax.text(c[0], c[1], texte, ha="center", va="center", fontsize=taille, zorder=6, **options)
-        t.set_path_effects([patheffects.withStroke(linewidth=3, foreground="white")])
-        return c[0], c[1]
-
+    # Une date tous les 3 jours, puis « faible », là où elles gênent le moins.
+    e = Etiquettes(ax, limite, numeros, [(x, y)])
     for i in sorted(reperes, reverse=True):
-        texte, dernier = reperes[i], i == n - 1
-        taille, candidats = (12, []) if dernier else (10, [])
-        for marge in (0.08, 0.14, 0.22, 0.32, 0.45, 0.6, 0.8):
-            for angle in np.radians(np.arange(0, 360, 15)):
-                dx, dy = np.cos(angle), np.sin(angle)
-                candidats.append((x[i] + dx * (marge + 0.0041 * taille * len(texte)) * pouce,
-                                  y[i] + dy * (marge + 0.08) * pouce, 40 * marge))
-        cx, cy = placer(texte, candidats, taille, weight="bold" if dernier else "normal")
-        if np.hypot(cx - x[i], cy - y[i]) > (0.36 + 0.0041 * taille * len(texte)) * pouce:
-            ax.plot([x[i], cx], [y[i], cy], color=DISCRET, lw=0.7, zorder=2.5)
-    dedans = [(0.62 * k * np.cos(q), 0.8 * k * np.sin(q), 0) for k in (1, 0.8) for q in np.radians(np.arange(0, 360, 15))]
-    placer("faible", dedans, 10, color=DISCRET)
+        e.dater(x[i], y[i], reperes[i], dernier=i == n - 1)
+    e.faible()
     entete(fig, r, periode(r) + (" (cercles creux : provisoire)" if r.provisoire.any() else ""))
     return fig
 
@@ -144,13 +167,85 @@ def amplitude(r):
     return fig
 
 
-def creer(rmm, dossier=DOCS):
-    r = rmm.tail(JOURS)
+def diagramme_prevision(r, cep, gefs, titre, horizon_gefs=21):
+    """Observations récentes, puis moyenne et scénarios de chaque modèle."""
+    fig = plt.figure(figsize=(6, 7.1))
+    ax = fig.add_axes([0.1, 0.12, 0.8, 0.8 * 6 / 7.1])
+    passe, dernier = r.tail(15), r.index[-1]
+    suites = []
+    for (run, v), couleur, nom, fin in ((cep, EUROPE, "CEPMMT (européen)", 99), (gefs, AMERIQUE, "NOAA (américain)", horizon_gefs)):
+        debut = (dernier - run).days + 1
+        v = v[:, debut:debut + fin]
+        suites.append((v, pd.date_range(dernier + pd.Timedelta(days=1), periods=v.shape[1]), couleur, nom))
+    extremes = [np.quantile(np.hypot(v[..., 0], v[..., 1]), 0.9) for v, *_ in suites]
+    limite = max(2.5, np.ceil(max(passe.amplitude.max() + 0.2, *extremes) * 2) / 2)
+    numeros = cadre(ax, limite)
+    x0, y0 = passe.rmm1.iloc[-1], passe.rmm2.iloc[-1]
+    ax.plot(passe.rmm1, passe.rmm2, color=ACCENT, lw=2.6, zorder=4, label="Observé")
+    courbes = [(passe.rmm1.to_numpy(), passe.rmm2.to_numpy())]
+    for v, jours, couleur, nom in suites:
+        for s in v:
+            ax.plot(np.r_[x0, s[:, 0]], np.r_[y0, s[:, 1]], color=couleur, lw=0.6, alpha=0.13, zorder=2)
+        m = np.vstack([[x0, y0], v.mean(axis=0)])
+        ax.plot(m[:, 0], m[:, 1], color="white", lw=4.6, zorder=4)
+        ax.plot(m[:, 0], m[:, 1], color=couleur, lw=2.6, zorder=4.1, label=nom)
+        ax.scatter(m[3::3, 0], m[3::3, 1], s=24, color=couleur, zorder=5)
+        courbes.append((m[:, 0], m[:, 1]))
+    ax.scatter(x0, y0, s=110, facecolor="white", edgecolor=ACCENT, linewidth=3, zorder=6)
+    e = Etiquettes(ax, limite, numeros, courbes)
+    e.dater(x0, y0, etat.date_courte(dernier), dernier=True, color=ACCENT)
+    for v, jours, couleur, _ in suites:
+        m = v.mean(axis=0)
+        e.dater(*m[-1], etat.date_courte(jours[-1]), dernier=True, color=couleur)
+    m, jours = suites[0][0].mean(axis=0), suites[0][1]
+    for i in range(2, len(m) - 2, 3):
+        e.dater(*m[i], etat.date_courte(jours[i]) if i == 2 else str(jours[i].day), color=EUROPE)
+    fig.legend(*ax.get_legend_handles_labels(), loc="center left", bbox_to_anchor=(0.025, 0.874), ncols=3, frameon=False,
+               fontsize=11, handlelength=1.4, columnspacing=1.5, handletextpad=0.5)
+    entete(fig, r, f"Du {etat.date_fr(suites[0][1][0], False)} au {etat.date_fr(suites[1][1][-1])} : moyennes et scénarios", titre, SOURCES_PREVISION)
+    return fig
+
+
+def probabilites(r, p, titre):
+    """Probabilité de chaque phase, jour par jour, et de MJO faible."""
+    fig = plt.figure(figsize=(8, 5.6))
+    ax = fig.add_axes([0.13, 0.2, 0.84, 0.66])
+    ordre = [*range(1, 9), 0]
+    v = p[ordre].to_numpy().T * 100
+    teintes = matplotlib.colors.LinearSegmentedColormap.from_list("p", ["#ffffff", "#9cc6d4", ACCENT, "#06374a"])
+    y = np.r_[np.arange(8), 8.35]
+    for i in range(9):
+        for k in range(v.shape[1]):
+            ax.add_patch(plt.Rectangle((k + 0.03, y[i] + 0.04), 0.94, 0.92, facecolor=teintes(v[i, k] / 100), edgecolor=TRAIT, lw=0.5))
+            if round(v[i, k]) >= 10:
+                ax.text(k + 0.5, y[i] + 0.5, f"{v[i, k]:.0f}", ha="center", va="center", fontsize=11,
+                        color="white" if v[i, k] > 45 else ENCRE)
+    ax.set(xlim=(0, v.shape[1]), ylim=(9.4, 0))
+    ax.set_yticks(y + 0.5, [f"Phase {q}" for q in range(1, 9)] + ["MJO faible"], color=ENCRE)
+    ax.set_xticks(np.arange(v.shape[1]) + 0.5,
+                  [etat.date_courte(j).replace(" ", "\n") if k == 0 or j.day == 1 else str(j.day) for k, j in enumerate(p.index)])
+    ax.tick_params(length=0, pad=5, labelsize=11)
+    ax.spines[:].set_visible(False)
+    entete(fig, r, "Probabilité en %, modèles européen (75 %) et américain (25 %)", titre, SOURCES_PREVISION)
+    return fig
+
+
+def enregistrer(figures, dossier):
     with plt.rc_context(STYLE):
-        for nom, f in (("diagramme_phase", diagramme), ("amplitude", amplitude)):
-            fig = f(r)
+        for nom, dessiner in figures.items():
+            fig = dessiner()
             fig.savefig(dossier / f"{nom}.png", facecolor="white")
             plt.close(fig)
+
+
+def creer(rmm, dossier=DOCS):
+    r = rmm.tail(JOURS)
+    enregistrer({"diagramme_phase": lambda: diagramme(r), "amplitude": lambda: amplitude(r)}, dossier)
+
+
+def creer_previsions(rmm, cep, gefs, p, titre, dossier=DOCS):
+    enregistrer({"prevision": lambda: diagramme_prevision(rmm, cep, gefs, titre),
+                 "probabilites": lambda: probabilites(rmm, p, titre)}, dossier)
 
 
 if __name__ == "__main__":
