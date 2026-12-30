@@ -4,6 +4,7 @@ Si une source est indisponible, les fichiers existants sont conservés et le cod
 """
 import json
 import sys
+import tempfile
 import urllib.request
 from pathlib import Path
 
@@ -13,7 +14,7 @@ import pandas as pd
 import rmm
 
 DONNEES = Path(__file__).resolve().parent.parent / "data"
-OLR = "https://psl.noaa.gov/thredds/dodsC/Datasets/cpc_blended_olr-2.5deg/olr.cbo-2.5deg.day.mean.nc"
+OLR = "https://downloads.psl.noaa.gov/Datasets/cpc_blended_olr-2.5deg/olr.cbo-2.5deg.day.mean.nc"
 ERA5 = "gcp-public-data-arco-era5/ar/full_37-1h-0p25deg-chunk-1.zarr-v3"
 LONGITUDES = np.arange(0, 360, 2.5)
 DECIMALES = {"olr": 1, "u850": 2, "u200": 2}
@@ -47,8 +48,12 @@ def completer(ancien, nouveau):
 def nouvelle_olr(ancienne):
     import xarray as xr
     debut = ancienne.index[-1] - pd.Timedelta(days=JOURS_REVISES)
-    d = xr.open_dataset(OLR)["olr"].rename(lat="latitude", lon="longitude").sel(time=slice(debut, None))
-    b = bande(d).transpose("time", "longitude").load()
+    with tempfile.TemporaryDirectory() as dossier:  # fichier d'environ 450 Mo
+        fichier = Path(dossier) / "olr.nc"
+        urllib.request.urlretrieve(OLR, fichier)
+        with xr.open_dataset(fichier) as d:
+            champ = d["olr"].rename(lat="latitude", lon="longitude").sel(time=slice(debut, None))
+            b = bande(champ).transpose("time", "longitude").load()
     return completer(ancienne, tableau(b.time.values, b.values, "olr"))
 
 
