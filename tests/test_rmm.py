@@ -95,7 +95,7 @@ class TestRMM(unittest.TestCase):
         self.assertLess(np.abs(r - attendu.to_numpy()).max(), 1e-3)
 
     def test_combinaison(self):
-        run = pd.Timestamp("2026-12-01")
+        run = lire_rmm().index[-1] + pd.Timedelta(days=1)
         cep, gefs = (run, np.full((5, 15, 2), (0.1, -2.0))), (run, np.zeros((3, 35, 2)))
         p = prevoir.combiner(cep, gefs, run - pd.Timedelta(days=1))
         self.assertEqual(len(p), 14)
