@@ -6,7 +6,7 @@ from pathlib import Path
 from calculer_rmm import lire_rmm
 
 PAGE = Path(__file__).resolve().parent.parent / "docs" / "index.html"
-RETARD_MAX = 10  # jours avant d'afficher un avertissement
+RETARD_MAX = 3  # jours avant d'afficher un avertissement
 MOIS = ("janvier février mars avril mai juin juillet août "
         "septembre octobre novembre décembre").split()
 REGIONS = {
@@ -25,7 +25,7 @@ def nombre(valeur, decimales=2):
 
 
 def construire(jours, maintenant):
-    jour, _, _, phase, amplitude = jours[-1]
+    jour, _, _, phase, amplitude, provisoire = jours[-1]
     active = amplitude >= 1
     retard = (maintenant.date() - jour).days
     alerte = (f'<p class="alerte">⚠️ Dernière donnée disponible il y a {retard} jours : '
@@ -38,10 +38,10 @@ def construire(jours, maintenant):
         detail = (f"L’indice pointe vers la phase {phase} ({REGIONS[phase]}), "
                   "mais le signal est trop faible pour être significatif.")
     lignes = "\n".join(
-        f"<tr><td>{date_fr(j)[:-5]}</td><td>{p}</td><td>{nombre(a)}</td>"
+        f"<tr><td>{date_fr(j)[:-5]}{'*' if prov else ''}</td><td>{p}</td><td>{nombre(a)}</td>"
         f"<td>{'active' if a >= 1 else 'faible'}</td>"
         f"<td>{nombre(r1)}</td><td>{nombre(r2)}</td></tr>"
-        for j, r1, r2, p, a in reversed(jours[-10:]))
+        for j, r1, r2, p, a, prov in reversed(jours[-10:]))
     return f"""<!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -78,7 +78,7 @@ a {{ color:var(--accent); }}
 <section>
 <p class="titre">{titre}</p>
 <p>{detail}</p>
-<p class="discret">Amplitude {nombre(amplitude)} (MJO active à partir de 1), observation du {date_fr(jour)}.</p>
+<p class="discret">Amplitude {nombre(amplitude)} (MJO active à partir de 1), {'valeur provisoire' if provisoire else 'observation'} du {date_fr(jour)}.</p>
 </section>
 <section>
 <h2>Les 10 derniers jours</h2>
@@ -88,12 +88,13 @@ a {{ color:var(--accent); }}
 {lignes}
 </tbody>
 </table></div>
+<p class="discret">* Valeur provisoire, révisée quand l’OLR observée est disponible (environ 4 jours).</p>
 </section>
 <footer>
 <p>Indice RMM recalculé par Météo Pédagogie selon la méthode de Wheeler et Hendon (2004). Ce n’est pas l’indice officiel
-du Bureau of Meteorology, mais il en est très proche : corrélation de 0,98 sur 2014-2026.</p>
-<p>Données : OLR de la <a href="https://psl.noaa.gov/">NOAA</a> et vents ERA5 (contient des informations modifiées du service
-Copernicus Climate Change). Les données arrivent avec environ 6 jours de retard.
+du Bureau of Meteorology, mais il en est très proche : corrélation de 0,99 et même phase environ 9 jours sur 10, sur les années de test 2020-2022 et 2024-2026.</p>
+<p>Données : OLR et analyses du modèle GFS de la <a href="https://www.noaa.gov/">NOAA</a>. L’étalonnage utilise ERA5
+(contient des informations modifiées du service Copernicus Climate Change).
 Page générée le {date_fr(maintenant)} à {maintenant:%H:%M} UTC. Météo Pédagogie.</p>
 </footer>
 </main>
@@ -103,7 +104,7 @@ Page générée le {date_fr(maintenant)} à {maintenant:%H:%M} UTC. Météo Péd
 
 
 def main():
-    jours = [(l.Index.date(), l.rmm1, l.rmm2, l.phase, l.amplitude) for l in lire_rmm().itertuples()]
+    jours = [(l.Index.date(), l.rmm1, l.rmm2, l.phase, l.amplitude, l.provisoire) for l in lire_rmm().itertuples()]
     PAGE.parent.mkdir(exist_ok=True)
     PAGE.write_text(construire(jours, datetime.now(timezone.utc)), encoding="utf-8")
     print(f"Page écrite : {PAGE}")

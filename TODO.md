@@ -5,17 +5,19 @@ Mémoire du projet entre les sessions. Note de cadrage : https://claude.ai/artif
 ## Décisions
 - Ce dépôt est réservé à la MJO. Un dépôt global pourra plus tard synthétiser les différents indices.
 - Français seul.
-- Indice : RMM recalculé (OLR CBO de la NOAA, vents ERA5 à 12 UTC sur la copie publique de Google, sans clé). Le BoM répond 403 aux téléchargements automatiques et interdit l'extraction : ne pas contourner.
-- Modèle (`data/modele_rmm.npz`) : EOF, saison et orientation apprises sur 1991-2013, facteur d'amplitude 1,106 ajusté sur 2014-2019 par rapport au BoM.
-- Test contre le BoM sur 2020-2026 (2 550 jours) : corrélation 0,985, écart angulaire moyen 9,5°, phase identique 81 %, statut actif identique 91 %. Le VPM de la NOAA, essayé puis écarté : 0,88, 26°, 51 %, 79 %.
-- Limite : environ 6 jours de retard (ERA5), contre 2 pour le BoM.
+- Indice : RMM recalculé jusqu'à la veille. OLR : CBO de la NOAA (4 jours de retard), puis OLR du GFS pour les derniers jours (colonne `provisoire`). Vents : analyses du GFS. Le BoM répond 403 aux téléchargements automatiques et interdit l'extraction : ne pas contourner.
+- Modèle (`data/modele_rmm.npz`, reconstruit par `src/apprendre.py`) : EOF 1991-2013 (ERA5), coefficients calés sur le BoM en 2014-2019, biais du GFS mesuré en 2023. Nombre d'EOF choisi par validation croisée sur 2014-2019.
+- Test contre le BoM, 2020-2022 puis 2024-2026 : corrélation 0,997 et 0,996 ; phase identique 92 % et 91 % (95 % si MJO active) ; statut identique 96 % et 95 %.
+- Jours provisoires, simulés sur 2024-2026 : corrélation 0,995, phase identique 90 %, statut identique 95 %.
+- Ce qui a le plus amélioré l'accord : corriger le cycle saisonnier (climatologie différente de celle du BoM) et utiliser des vents moyennés sur 4 heures synoptiques.
+- Essayé puis écarté : VPM et ROMI de la NOAA ; vents ERA5 au quotidien (6 jours de retard).
 - Le fichier du BoM ayant servi au test a été fourni à la main ; il ne doit pas être déposé ici (redistribution non autorisée).
 - RMM officiel, consultable à la main : `https://www.bom.gov.au/clim_data/IDCKGEM000/rmm.74toRealtime.txt`. L'ancienne adresse (`/climate/mjo/graphics/`) s'arrête en février 2024.
 
 ## Paliers
 - [x] 0. Fondation : calcul quotidien et page https://meteopedagogie.github.io/MJO/
 - [x] 0 bis. Recalcul du RMM
-- [ ] 0 ter. Réduire le retard : analyses rapides pour les derniers jours (CEPMMT ou NOAA)
+- [x] 0 ter. Réduire le retard : indice disponible jusqu'à la veille
 - [ ] 1. Observation : diagramme de phase des 40 derniers jours, amplitude, visuels pour X
 - [ ] 2. Synthèse des modèles : prévisions RMM de deux ou trois modèles, moyenne et dispersion
 - [ ] 3. Régimes de temps : climatologie après chaque phase, perspective à 2 à 3 semaines

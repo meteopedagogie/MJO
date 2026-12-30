@@ -2,11 +2,12 @@
 
 Suivi quotidien de l'oscillation de Madden-Julian, par Météo Pédagogie.
 
-Chaque jour, GitHub Actions télécharge l'OLR (NOAA) et les vents à 850 et 200 hPa (ERA5), recalcule l'indice RMM selon Wheeler et Hendon (2004), met à jour `data/rmm.csv` (depuis 1991) et publie une page web. Ce n'est pas l'indice officiel du Bureau of Meteorology.
+Chaque jour, GitHub Actions télécharge l'OLR et les analyses du GFS (NOAA), recalcule l'indice RMM selon Wheeler et Hendon (2004) jusqu'à la veille, met à jour `data/rmm.csv` (depuis 1991) et publie https://meteopedagogie.github.io/MJO/. Ce n'est pas l'indice officiel du Bureau of Meteorology.
 
 - `src/calculer_rmm.py` : mise à jour quotidienne
 - `src/rmm.py` : méthode de calcul
-- `src/extraire.py` : extraction de l'historique ayant servi à l'apprentissage
+- `src/gfs.py` : lecture du GFS
+- `src/extraire.py` et `src/apprendre.py` : extraction de l'historique, apprentissage et test (occasionnels)
 - `src/generer_page.py` : page `docs/index.html`
 - `.github/workflows/quotidien.yml` : exécution quotidienne
 - `TODO.md` : décisions et prochaines étapes
@@ -19,4 +20,4 @@ Lancer à la main (Python 3) :
     python src/calculer_rmm.py && python src/generer_page.py
     python -m unittest discover tests
 
-Données : NOAA CPC Blended OLR (via PSL) ; ERA5, contient des informations modifiées du service Copernicus Climate Change.
+Données : NOAA CPC Blended OLR (via PSL) et GFS ; ERA5, contient des informations modifiées du service Copernicus Climate Change.

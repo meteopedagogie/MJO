@@ -7,7 +7,7 @@ import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 import rmm
-from calculer_rmm import calculer, charger_modele, lire_bande, lire_rmm
+from calculer_rmm import DECIMALES, calculer, charger_modele, lire_bande, lire_rmm
 from generer_page import construire
 
 
@@ -32,13 +32,12 @@ class TestRMM(unittest.TestCase):
 
     def test_retrouve_le_signal(self):
         apprentissage = np.arange(len(self.jours)) < 365 * 8
-        modele = rmm.ajuster(self.champs, self.jours, apprentissage)
-        pcs = rmm.projeter(self.champs, self.jours, modele)
-        modele["rotation"] = rmm.aligner(pcs[apprentissage], self.verite[apprentissage])
-        scores = rmm.comparer(rmm.projeter(self.champs, self.jours, modele)[~apprentissage],
-                              self.verite[~apprentissage])
+        modele = rmm.apprendre_eof(self.champs, self.jours, apprentissage)
+        modele["coefficients"] = rmm.apprendre_coefficients(self.champs, self.jours, self.verite, apprentissage, modele)
+        r = rmm.calculer(self.champs, self.jours, modele)
+        scores = rmm.comparer(r[~apprentissage], self.verite[~apprentissage])
         self.assertGreater(scores["correlation"], 0.95, scores)
-        self.assertLess(scores["ecart_angulaire_moyen"], 10, scores)
+        self.assertLess(scores["ecart_angulaire"], 10, scores)
 
     def test_moyenne_120_jours(self):
         x = np.arange(200.0)[:, None]
@@ -54,12 +53,12 @@ class TestRMM(unittest.TestCase):
 
     def test_calcul_reproduit_l_archive(self):
         # Les bandes enregistrées redonnent le RMM validé contre le BoM (novembre 2026).
-        r = calculer({c: lire_bande(c) for c in rmm.CHAMPS}, charger_modele())["2026-11-14":"2026-11-20"]
+        r = calculer({c: lire_bande(c) for c in DECIMALES}, charger_modele())["2026-11-14":"2026-11-20"]
         attendu = lire_rmm().loc[r.index]
         self.assertLess(np.abs(r[["rmm1", "rmm2"]] - attendu[["rmm1", "rmm2"]]).to_numpy().max(), 0.05)
 
     def test_page(self):
-        jours = [(date(2026, 12, 14), 0.8, -2.8, 3, 2.9), (date(2026, 12, 24), 0.4, 0.1, 5, 0.4)]
+        jours = [(date(2026, 12, 14), 0.8, -2.8, 3, 2.9, 0), (date(2026, 12, 24), 0.4, 0.1, 5, 0.4, 1)]
         faible = construire(jours, datetime(2026, 12, 30, tzinfo=timezone.utc))
         self.assertIn("MJO peu active", faible)
         self.assertNotIn('class="alerte"', faible)
