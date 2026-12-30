@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ["src/**", "tests/**", ".github/workflows/quotidien.yml"]
+    paths: ["src/**", "tests/**", "requirements.txt", ".github/workflows/quotidien.yml"]
 
 concurrency:
   group: suivi-quotidien
@@ -21,23 +21,28 @@ jobs:
     permissions:
       contents: write
     outputs:
-      vpm: ${{ steps.vpm.outcome }}
+      rmm: ${{ steps.rmm.outcome }}
     steps:
       - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+          cache: pip
+      - run: pip install -q -r requirements.txt
       - name: Tests
-        run: python3 -m unittest discover tests
-      - name: Télécharger le VPM
-        id: vpm
+        run: python -m unittest discover tests
+      - name: Calculer le RMM
+        id: rmm
         continue-on-error: true
-        run: python3 src/telecharger_vpm.py
+        run: python src/calculer_rmm.py
       - name: Générer la page
-        run: python3 src/generer_page.py
+        run: python src/generer_page.py
       - name: Enregistrer les données
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add data docs
-          git diff --cached --quiet || { git commit -m "Mise à jour quotidienne du VPM" && git push; }
+          git diff --cached --quiet || { git commit -m "Mise à jour quotidienne du RMM" && git push; }
       - uses: actions/upload-pages-artifact@v5
         with:
           path: docs
@@ -57,9 +62,9 @@ jobs:
 
   alerte:
     needs: donnees
-    if: always() && needs.donnees.outputs.vpm == 'failure'
+    if: always() && needs.donnees.outputs.rmm == 'failure'
     runs-on: ubuntu-latest
     steps:
       - run: |
-          echo "::error::Téléchargement du VPM en échec : l'archive précédente est conservée."
+          echo "::error::Mise à jour du RMM incomplète : les données précédentes sont conservées."
           exit 1

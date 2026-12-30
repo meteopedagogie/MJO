@@ -61,18 +61,23 @@ def aligner(pcs, rmm_reference):
     return u @ vt
 
 
+def phases(x):
+    """Phases 1 à 8, convention de Wheeler et Hendon (2004)."""
+    angle = np.degrees(np.arctan2(x[:, 1], x[:, 0]))
+    return ((angle - 180) % 360 // 45).astype(int) % 8 + 1
+
+
 def comparer(rmm, reference):
     valides = np.isfinite(rmm).all(axis=1) & np.isfinite(reference).all(axis=1)
     a, b = rmm[valides], reference[valides]
     angle = lambda x: np.degrees(np.arctan2(x[:, 1], x[:, 0])) % 360
-    phase = lambda x: ((angle(x) - 180) % 360 // 45).astype(int) % 8 + 1
     ecart = (angle(a) - angle(b) + 180) % 360 - 180
     amp_a, amp_b = np.hypot(*a.T), np.hypot(*b.T)
     return {
         "jours": len(a),
         "correlation": float((a * b).sum() / np.sqrt((a ** 2).sum() * (b ** 2).sum())),
         "ecart_angulaire_moyen": float(np.abs(ecart).mean()),
-        "phase_identique": float((phase(a) == phase(b)).mean()),
+        "phase_identique": float((phases(a) == phases(b)).mean()),
         "statut_actif_identique": float(((amp_a >= 1) == (amp_b >= 1)).mean()),
         "biais_amplitude": float((amp_a - amp_b).mean()),
     }

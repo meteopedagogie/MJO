@@ -1,11 +1,14 @@
 import sys
 import unittest
+from datetime import date, datetime, timezone
 from pathlib import Path
 
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 import rmm
+from calculer_rmm import calculer, charger_modele, lire_bande, lire_rmm
+from generer_page import construire
 
 
 class TestRMM(unittest.TestCase):
@@ -43,6 +46,26 @@ class TestRMM(unittest.TestCase):
         self.assertTrue(np.isnan(y[:120]).all())
         self.assertAlmostEqual(y[120, 0], 120 - np.arange(120).mean())
         self.assertAlmostEqual(y[-1, 0], 199 - np.arange(79, 199).mean())
+
+    def test_phases_du_bom(self):
+        # Couples RMM1, RMM2 et phases publiés par le BoM.
+        x = np.array([(-0.905, -0.914), (0.791, -2.825), (1.128, -0.967), (0.568, 0.298), (0.023, 0.799), (-0.102, 2.723)])
+        self.assertEqual(list(rmm.phases(x)), [2, 3, 4, 5, 6, 7])
+
+    def test_calcul_reproduit_l_archive(self):
+        # Les bandes enregistrées redonnent le RMM validé contre le BoM (novembre 2026).
+        r = calculer({c: lire_bande(c) for c in rmm.CHAMPS}, charger_modele())["2026-11-14":"2026-11-20"]
+        attendu = lire_rmm().loc[r.index]
+        self.assertLess(np.abs(r[["rmm1", "rmm2"]] - attendu[["rmm1", "rmm2"]]).to_numpy().max(), 0.05)
+
+    def test_page(self):
+        jours = [(date(2026, 12, 14), 0.8, -2.8, 3, 2.9), (date(2026, 12, 24), 0.4, 0.1, 5, 0.4)]
+        faible = construire(jours, datetime(2026, 12, 30, tzinfo=timezone.utc))
+        self.assertIn("MJO peu active", faible)
+        self.assertNotIn('class="alerte"', faible)
+        active = construire(jours[:1], datetime(2026, 12, 30, tzinfo=timezone.utc))
+        self.assertIn("MJO active en phase 3", active)
+        self.assertIn('class="alerte"', active)
 
 
 if __name__ == "__main__":

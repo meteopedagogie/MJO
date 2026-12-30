@@ -1,12 +1,12 @@
-"""Construit docs/index.html à partir de data/vpm.csv."""
+"""Construit docs/index.html à partir de data/rmm.csv."""
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
 
-from telecharger_vpm import lire_archive
+from calculer_rmm import lire_rmm
 
 PAGE = Path(__file__).resolve().parent.parent / "docs" / "index.html"
-RETARD_MAX = 8  # jours avant d'afficher un avertissement
+RETARD_MAX = 10  # jours avant d'afficher un avertissement
 MOIS = ("janvier février mars avril mai juin juillet août "
         "septembre octobre novembre décembre").split()
 REGIONS = {
@@ -75,7 +75,6 @@ a {{ color:var(--accent); }}
 <main>
 <h1>Suivi de la MJO (oscillation de Madden-Julian)</h1>
 {alerte}
-<p class="alerte">Indice provisoire : son amplitude est souvent plus faible que celle du RMM officiel. Une MJO active peut donc apparaître « peu active ».</p>
 <section>
 <p class="titre">{titre}</p>
 <p>{detail}</p>
@@ -84,15 +83,17 @@ a {{ color:var(--accent); }}
 <section>
 <h2>Les 10 derniers jours</h2>
 <div class="tableau"><table>
-<thead><tr><th>Date</th><th>Phase</th><th>Amplitude</th><th>Signal</th><th>Axe 1</th><th>Axe 2</th></tr></thead>
+<thead><tr><th>Date</th><th>Phase</th><th>Amplitude</th><th>Signal</th><th>RMM1</th><th>RMM2</th></tr></thead>
 <tbody>
 {lignes}
 </tbody>
 </table></div>
 </section>
 <footer>
-<p>Source : indice VPM de la <a href="https://psl.noaa.gov/mjo/mjoindex/">NOAA PSL</a>, présenté dans le repère du RMM
-(axes 1 et 2 équivalents à RMM1 et RMM2). Proche du RMM officiel australien, il peut en différer d’une phase.
+<p>Indice RMM recalculé par Météo Pédagogie selon la méthode de Wheeler et Hendon (2004). Ce n’est pas l’indice officiel
+du Bureau of Meteorology, mais il en est très proche : corrélation de 0,98 sur 2014-2026.</p>
+<p>Données : OLR de la <a href="https://psl.noaa.gov/">NOAA</a> et vents ERA5 (contient des informations modifiées du service
+Copernicus Climate Change). Les données arrivent avec environ 6 jours de retard.
 Page générée le {date_fr(maintenant)} à {maintenant:%H:%M} UTC. Météo Pédagogie.</p>
 </footer>
 </main>
@@ -102,10 +103,7 @@ Page générée le {date_fr(maintenant)} à {maintenant:%H:%M} UTC. Météo Péd
 
 
 def main():
-    jours = lire_archive()
-    if not jours:
-        print("Aucune archive : page non générée.", file=sys.stderr)
-        return 1
+    jours = [(l.Index.date(), l.rmm1, l.rmm2, l.phase, l.amplitude) for l in lire_rmm().itertuples()]
     PAGE.parent.mkdir(exist_ok=True)
     PAGE.write_text(construire(jours, datetime.now(timezone.utc)), encoding="utf-8")
     print(f"Page écrite : {PAGE}")

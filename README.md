@@ -2,18 +2,21 @@
 
 Suivi quotidien de l'oscillation de Madden-Julian, par Météo Pédagogie.
 
-Chaque jour, GitHub Actions télécharge l'indice VPM de la NOAA, le contrôle, met à jour `data/vpm.csv` (depuis 1990) et publie une page web. Le VPM est présenté dans le repère du RMM.
+Chaque jour, GitHub Actions télécharge l'OLR (NOAA) et les vents à 850 et 200 hPa (ERA5), recalcule l'indice RMM selon Wheeler et Hendon (2004), met à jour `data/rmm.csv` (depuis 1991) et publie une page web. Ce n'est pas l'indice officiel du Bureau of Meteorology.
 
-- `src/telecharger_vpm.py` : téléchargement et contrôles
+- `src/calculer_rmm.py` : mise à jour quotidienne
+- `src/rmm.py` : méthode de calcul
+- `src/extraire.py` : extraction de l'historique ayant servi à l'apprentissage
 - `src/generer_page.py` : page `docs/index.html`
 - `.github/workflows/quotidien.yml` : exécution quotidienne
 - `TODO.md` : décisions et prochaines étapes
 
 Si la source est indisponible, l'archive est conservée, la page signale le retard et l'exécution est marquée en échec.
 
-Lancer à la main (Python 3, sans dépendance) :
+Lancer à la main (Python 3) :
 
-    python src/telecharger_vpm.py && python src/generer_page.py
+    pip install -r requirements.txt
+    python src/calculer_rmm.py && python src/generer_page.py
     python -m unittest discover tests
 
-Source des données : NOAA Physical Sciences Laboratory, https://psl.noaa.gov/mjo/mjoindex/
+Données : NOAA CPC Blended OLR (via PSL) ; ERA5, contient des informations modifiées du service Copernicus Climate Change.

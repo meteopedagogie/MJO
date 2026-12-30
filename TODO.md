@@ -5,14 +5,17 @@ Mémoire du projet entre les sessions. Note de cadrage : https://claude.ai/artif
 ## Décisions
 - Ce dépôt est réservé à la MJO. Un dépôt global pourra plus tard synthétiser les différents indices.
 - Français seul.
-- Source : VPM de la NOAA (`https://psl.noaa.gov/mjo/mjoindex/vpm.1x.CORe.txt`), car le BoM répond 403 aux téléchargements automatiques. Ne pas contourner ce refus ; un accès peut être demandé au BoM.
-- Repère : RMM1 ≈ -PC1, RMM2 ≈ PC2. Vérifié sur 30 jours (14 novembre au 13 décembre 2026) : corrélation bivariée 0,96, phase identique 70 % des jours, jamais plus d'une phase d'écart, amplitude plus faible de 0,2 en moyenne. Du 18 au 24 novembre, le VPM était sous 1 alors que le BoM donnait une MJO active : le VPM est provisoire et ne doit pas servir de référence.
-- Le ROMI de la NOAA a été écarté : corrélation proche de 0 avec le RMM sur la même période.
+- Indice : RMM recalculé (OLR CBO de la NOAA, vents ERA5 à 12 UTC sur la copie publique de Google, sans clé). Le BoM répond 403 aux téléchargements automatiques et interdit l'extraction : ne pas contourner.
+- Modèle (`data/modele_rmm.npz`) : EOF, saison et orientation apprises sur 1991-2013, facteur d'amplitude 1,106 ajusté sur 2014-2019 par rapport au BoM.
+- Test contre le BoM sur 2020-2026 (2 550 jours) : corrélation 0,985, écart angulaire moyen 9,5°, phase identique 81 %, statut actif identique 91 %. Le VPM de la NOAA, essayé puis écarté : 0,88, 26°, 51 %, 79 %.
+- Limite : environ 6 jours de retard (ERA5), contre 2 pour le BoM.
+- Le fichier du BoM ayant servi au test a été fourni à la main ; il ne doit pas être déposé ici (redistribution non autorisée).
 - RMM officiel, consultable à la main : `https://www.bom.gov.au/clim_data/IDCKGEM000/rmm.74toRealtime.txt`. L'ancienne adresse (`/climate/mjo/graphics/`) s'arrête en février 2024.
 
 ## Paliers
 - [ ] 0. Fondation : téléchargement quotidien en service ; reste à activer GitHub Pages
-- [ ] 0 bis. PRIORITÉ : recalcul du RMM (OLR et vents à 850 et 200 hPa, méthode de Wheeler et Hendon 2004). À adopter seulement s'il est nettement plus proche du BoM que le VPM (phase, écart angulaire, statut actif)
+- [x] 0 bis. Recalcul du RMM
+- [ ] 0 ter. Réduire le retard : analyses rapides pour les derniers jours (CEPMMT ou NOAA)
 - [ ] 1. Observation : diagramme de phase des 40 derniers jours, amplitude, visuels pour X
 - [ ] 2. Synthèse des modèles : prévisions RMM de deux ou trois modèles, moyenne et dispersion
 - [ ] 3. Régimes de temps : climatologie après chaque phase, perspective à 2 à 3 semaines
