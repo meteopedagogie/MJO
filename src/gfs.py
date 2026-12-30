@@ -4,6 +4,7 @@ Vents : analyses de 00, 06, 12 et 18 UTC. OLR : moyenne prévue sur les 6 premi�
 chacun de ces quatre cycles, soit la journée complète.
 """
 import sys
+import time
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 
@@ -22,9 +23,10 @@ def lire(url, octets=None, essais=4):
             entetes = {"Range": f"bytes={octets}"} if octets else {}
             with urllib.request.urlopen(urllib.request.Request(url, headers=entetes), timeout=60) as r:
                 return r.read()
-        except OSError:
-            if essai == essais - 1:
+        except OSError as e:
+            if essai == essais - 1 or getattr(e, "code", None) in (403, 404):
                 raise
+            time.sleep(2 ** essai)
 
 
 def message(url, motif):

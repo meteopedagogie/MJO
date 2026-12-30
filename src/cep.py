@@ -11,7 +11,7 @@ import numpy as np
 
 from gfs import CYCLES, LONGITUDES, lire
 
-BASE = "https://ecmwf-forecasts.s3.eu-central-1.amazonaws.com/{j:%Y%m%d}/{h:02d}z/ifs/0p25/{f}/{j:%Y%m%d}{h:02d}0000-{e}h-{f}-fc"
+BASE = "https://storage.googleapis.com/ecmwf-open-data/{j:%Y%m%d}/{h:02d}z/ifs/0p25/{f}/{j:%Y%m%d}{h:02d}0000-{e}h-{f}-fc"
 
 
 def messages(jour, heure, echeance, voulus):
@@ -19,7 +19,7 @@ def messages(jour, heure, echeance, voulus):
     for flux in ("oper", "scda"):
         base = BASE.format(j=jour, h=heure, e=echeance, f=flux)
         try:
-            index = [json.loads(l) for l in lire(base + ".index", essais=2).decode().splitlines()]
+            index = [json.loads(l) for l in lire(base + ".index").decode().splitlines()]
             break
         except HTTPError as e:
             if e.code not in (403, 404) or flux == "scda":
@@ -67,8 +67,8 @@ def lire_jours(dates, taches=8):
 
 if __name__ == "__main__":  # extraction d'une archive : cep.py DEBUT FIN
     import pandas as pd
-    r = lire_jours(pd.date_range(*sys.argv[1:3]), 24)
+    r = lire_jours(pd.date_range(*sys.argv[1:3]), 16)
     np.savez_compressed("cep.npz", dates=np.array(list(r), dtype="datetime64[D]"),
                         **{c: np.array([v[c] for v in r.values()], dtype="float32") for c in ("olr", "u850", "u200")})
     olr = [j for j, v in r.items() if np.isfinite(v["olr"]).all()]
-    print("CEPMMT", len(r), "jours", min(r), max(r), "| OLR", len(olr), min(olr, default=None), max(olr, default=None))
+    print("CEPMMT", len(r), "jours", min(r, default=None), max(r, default=None), "| OLR", len(olr), min(olr, default=None), max(olr, default=None))
