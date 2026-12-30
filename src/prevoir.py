@@ -14,8 +14,8 @@ import rmm
 from calculer_rmm import DECIMALES, DONNEES, charger_modele, lire_bande, series_observees
 
 ARCHIVE = DONNEES / "previsions"
-POIDS_CEP = 0.75  # meilleur compromis sur 91 prévisions passées (mars 2025 à novembre 2026)
-FIABLE = 14       # au-delà, la probabilité de MJO active ne vaut pas mieux que la climatologie
+FIABLE = 21  # au-delà, la probabilité de MJO active ne vaut guère mieux que la climatologie
+TIRAGES = 4000
 # Le GEFS n'atteint 35 jours que dans la nuit suivante : on prend le run de la veille.
 RUNS = {"cep": (0, 1), "gefs": (1, 2)}
 
@@ -62,23 +62,36 @@ def dernier(nom, aujourdhui, age_max=3):
     return None
 
 
-def combiner(cep, gefs, observe):
-    """Prévision jour par jour après la dernière observation, sur FIABLE jours.
+def corriger(nom, v, p):
+    """Scénarios d'un modèle recalés : moyenne et dispersion corrigées selon l'échéance."""
+    n = min(v.shape[1], len(p[f"a_{nom}"]), sum(a is not None for a in p[f"a_{nom}"]))
+    a, s = (np.array(p[f"{f}_{nom}"][:n], float)[None, :, None] for f in "as")
+    m = v[:, :n].mean(axis=0, keepdims=True)
+    return a * m + s * (v[:, :n] - m)
 
-    Renvoie un tableau : moyenne pondérée (rmm1, rmm2), probabilités « faible » et phases 1 à 8.
+
+def combiner(cep, gefs, observe, p):
+    """Prévision combinée des FIABLE jours qui suivent la dernière observation.
+
+    Renvoie un tableau : moyenne (rmm1, rmm2), probabilités « faible » (0) et phases 1 à 8.
     """
+    import calibrer
+    import statistique
+    dernier, hasard = observe.index[-1], np.random.default_rng(0).normal(size=(TIRAGES, 2))
+    stat = statistique.prevoir(observe, dernier, statistique.apprendre(observe))
     lignes = []
-    for d in pd.date_range(observe + pd.Timedelta(days=1), periods=FIABLE):
-        ligne, total = np.zeros(11), 0
-        for (run, r), poids in ((cep, POIDS_CEP), (gefs, 1 - POIDS_CEP)):
-            k = (d - run).days
-            if 0 <= k < r.shape[1]:
-                v = r[:, k]
-                etat = np.where(np.hypot(*v.T) >= 1, rmm.phases(v), 0)
-                ligne += poids * np.r_[v.mean(axis=0), np.bincount(etat, minlength=9) / len(v)]
-                total += poids
-        if total:
-            lignes.append(pd.Series(ligne / total, index=["rmm1", "rmm2", *range(9)], name=d))
+    for i, d in enumerate(pd.date_range(dernier + pd.Timedelta(days=1), periods=FIABLE)):
+        k, valeurs = i, {"stat": stat[i]}
+        for nom, (run, v) in (("cep", cep), ("gefs", gefs)):
+            j = (d - run).days
+            if j < min(v.shape[1], len(p[f"a_{nom}"])) and p[f"a_{nom}"][j] is not None:
+                valeurs[nom] = v[:, j].mean(axis=0) * p[f"a_{nom}"][j]  # calé sur sa propre échéance
+        if k < calibrer.LIMITE_CEP and "cep" not in valeurs:
+            k = calibrer.LIMITE_CEP  # run européen de la veille : il manque la dernière échéance
+        m = sum(c * valeurs[nom] for c, nom in zip(p["poids"][k], calibrer.noms(k)))
+        v = m + p["sigma"][k] * hasard
+        etat = np.where(np.hypot(*v.T) >= 1, rmm.phases(v), 0)
+        lignes.append(pd.Series(np.r_[m, np.bincount(etat, minlength=9) / TIRAGES], index=["rmm1", "rmm2", *range(9)], name=d))
     return pd.DataFrame(lignes)
 
 

@@ -5,6 +5,7 @@ from pathlib import Path
 
 import pandas as pd
 
+import calibrer
 import etat
 import graphiques
 import prevoir
@@ -21,24 +22,29 @@ def section_previsions(rmm, maintenant, dossier):
     cep, gefs = (prevoir.dernier(nom, aujourdhui) for nom in prevoir.RUNS)
     if not cep or not gefs:
         return ""
-    p = prevoir.combiner(cep, gefs, rmm.index[-1])
-    if len(p) < 10:
-        return ""
-    active = 1 - p[0]
-    s1, s2 = active.iloc[:7].mean(), active.iloc[7:].mean()
-    titre = etat.titre_prevision(s1, s2)
-    graphiques.creer_previsions(rmm, cep, gefs, p, titre, dossier)
+    calibration = calibrer.charger()
+    p = prevoir.combiner(cep, gefs, rmm, calibration)
+    semaines = [(1 - p[0]).iloc[i:i + 7].mean() for i in (0, 7, 14)]
+    titre = etat.titre_prevision(semaines)
+    recales = [(run, prevoir.corriger(nom, v, calibration)) for nom, (run, v) in (("cep", cep), ("gefs", gefs))]
+    graphiques.creer_previsions(rmm, *recales, p, titre, dossier)
+    lignes = "\n".join(f"<tr><td>{date_fr(p.index[7 * i], False)} au {date_fr(p.index[7 * i + 6], False)}</td><td>{100 * s:.0f} %</td></tr>"
+                       for i, s in enumerate(semaines))
     v = f"{cep[0]:%Y%m%d}"
     return f"""<section>
-<h2>Prévision à deux semaines</h2>
+<h2>Prévision à trois semaines</h2>
 <p class="titre">{titre}</p>
-<p>Probabilité moyenne d’une MJO active : <strong>{100 * s1:.0f} %</strong> du {date_fr(p.index[0], False)} au {date_fr(p.index[6], False)},
-puis <strong>{100 * s2:.0f} %</strong> jusqu’au {date_fr(p.index[-1], False)}.</p>
+<table>
+<thead><tr><th>Semaine du</th><th>MJO active</th></tr></thead>
+<tbody>
+{lignes}
+</tbody>
+</table>
 <a href="prevision.png"><img src="prevision.png?{v}" width="1200" height="1420" alt="Trajectoires prévues de la MJO par les modèles européen et américain. {titre}."></a>
 <a href="probabilites.png"><img src="probabilites.png?{v}" width="1600" height="1120" alt="Probabilité quotidienne de chaque phase de la MJO et d’une MJO faible."></a>
 <p class="discret">Prévisions initialisées le {date_fr(cep[0], False)} (CEPMMT, 50 scénarios) et le {date_fr(gefs[0], False)} (NOAA, 31 scénarios).
-Sur 91 prévisions passées, la phase d’une MJO active était exacte 84 % du temps la première semaine et 64 % la deuxième, et presque toujours juste à une phase près.
-Au-delà de 14 jours, la trajectoire américaine n’est qu’une tendance.
+Les modèles sont recalés et pondérés d’après {calibration["exemples"]} prévisions passées, et ce réglage est revu chaque jour.
+Lors des tests, la phase d’une MJO active était exacte 84 % du temps la première semaine, 63 % la deuxième et 42 % la troisième ; à une phase près : 100 %, 98 % et 80 %.
 Autre avis à consulter : la <a href="https://www.bom.gov.au/climate/mjo/">prévision du Bureau of Meteorology</a>.</p>
 </section>"""
 

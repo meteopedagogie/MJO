@@ -40,6 +40,8 @@ jobs:
         id: previsions
         continue-on-error: true
         run: python src/prevoir.py
+      - name: Réajuster la calibration
+        run: python src/calibrer.py
       - name: Générer la page
         run: python src/generer_page.py
       - name: Enregistrer les données

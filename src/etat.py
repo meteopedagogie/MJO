@@ -79,8 +79,12 @@ def avis(probabilite):
     return "active" if probabilite >= 0.6 else "faible" if probabilite <= 0.4 else "incertaine"
 
 
-def titre_prevision(semaine1, semaine2):
-    a, b = avis(semaine1), avis(semaine2)
-    if a == b:
-        return "Évolution incertaine de la MJO" if a == "incertaine" else f"MJO prévue {a}"
-    return f"MJO prévue {a}, puis {b}"
+def titre_prevision(probabilites):
+    """Titre à partir de la probabilité moyenne de MJO active de chaque semaine."""
+    suite = []
+    for p in probabilites:
+        if not suite or suite[-1] != avis(p):
+            suite.append(avis(p))
+    if suite == ["incertaine"]:
+        return "Évolution incertaine de la MJO"
+    return ("MJO prévue " if len(suite) < 3 else "MJO ") + ", puis ".join(suite)

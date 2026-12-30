@@ -7,11 +7,13 @@ import numpy as np
 import tempfile
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
+import calibrer
 import etat
 import graphiques
 import pandas as pd
 import prevoir
 import rmm
+import statistique
 import verifier
 from calculer_rmm import DECIMALES, calculer, charger_modele, lire_bande, lire_rmm, series_observees
 from generer_page import construire
@@ -96,16 +98,32 @@ class TestRMM(unittest.TestCase):
         self.assertLess(np.abs(r - attendu.to_numpy()).max(), 1e-3)
 
     def test_combinaison(self):
-        run = lire_rmm().index[-1] + pd.Timedelta(days=1)
-        cep, gefs = (run, np.full((5, 15, 2), (0.1, -2.0))), (run, np.zeros((3, 35, 2)))
-        p = prevoir.combiner(cep, gefs, run - pd.Timedelta(days=1))
-        self.assertEqual(len(p), 14)
-        self.assertAlmostEqual(p[3].iloc[0], 0.75)
-        self.assertAlmostEqual(p[0].iloc[0], 0.25)
-        self.assertTrue(np.allclose(p[list(range(9))].sum(axis=1), 1))
+        observe, p = lire_rmm(), calibrer.charger()
+        run = observe.index[-1] + pd.Timedelta(days=1)
+        cep, gefs = (run, np.full((5, 15, 2), (0.1, -2.5))), (run, np.full((3, 35, 2), (0.1, -2.5)))
+        t = prevoir.combiner(cep, gefs, observe, p)
+        self.assertEqual(len(t), 21)
+        self.assertTrue(np.allclose(t[list(range(9))].sum(axis=1), 1))
+        self.assertEqual(int(t[list(range(9))].iloc[2].idxmax()), 3)
         with tempfile.TemporaryDirectory() as dossier:
-            graphiques.creer_previsions(lire_rmm(), cep, gefs, p, etat.titre_prevision(0.7, 0.5), Path(dossier))
+            graphiques.creer_previsions(observe, cep, gefs, t, etat.titre_prevision([0.7, 0.5, 0.3]), Path(dossier))
             self.assertEqual(len(list(Path(dossier).glob("*.png"))), 2)
+
+    def test_calibration_retrouve_des_facteurs_connus(self):
+        hasard, n = np.random.default_rng(1), 400
+        vrai = hasard.normal(size=(n, calibrer.HORIZON + 1, 2))
+        e = {"obs": vrai + hasard.normal(0, 0.1, vrai.shape), "cep": vrai / 0.9, "gefs": vrai * 2, "stat": 0 * vrai,
+             "var_cep": np.ones(vrai.shape[:2]), "var_gefs": np.ones(vrai.shape[:2]), "poids": np.ones(n)}
+        p = calibrer.ajuster(e, np.ones(vrai.shape[:2], bool))
+        self.assertAlmostEqual(p["a_cep"][5], 0.9, 2)
+        self.assertAlmostEqual(p["a_gefs"][20], 0.5, 2)
+        self.assertAlmostEqual(p["sigma"][20], 0.1, 2)
+
+    def test_modele_statistique(self):
+        observe = lire_rmm()
+        r = statistique.prevoir(observe, pd.Timestamp("2026-12-10"), statistique.apprendre(observe))
+        self.assertLess(np.hypot(*(r[0] - observe.loc["2026-12-11", ["rmm1", "rmm2"]].to_numpy(float))), 0.6)
+        self.assertLess(np.hypot(*r[34]), 1)
 
     def test_verification(self):
         observe = lire_rmm()

@@ -16,11 +16,13 @@ Mémoire du projet entre les sessions. Note de cadrage : https://claude.ai/artif
 - CEPMMT ajouté le 30 décembre 2026 : précision équivalente à celle du GFS seul (0,997 en 2026), mais deux sources indépendantes et un secours si l'une manque.
 - Le diagramme de prévision du BoM trace en gris l'analyse du modèle ACCESS-S2, pas le RMM officiel. Sur 8 jours de décembre 2026, elle s'écarte du RMM officiel de 0,39 en moyenne, contre 0,19 pour notre indice.
 - Prévisions (`src/prevoir.py`, `src/previsions.py`) : CEPMMT ENS (50 scénarios, 15 jours, run du jour) et NOAA GEFS (31 scénarios, 35 jours, run de la veille), convertis en RMM avec notre méthode. Biais par échéance mesuré sur 91 prévisions passées (`data/biais_previsions.npz`). Archive quotidienne de tous les scénarios dans `data/previsions/`.
-- Qualité contre le RMM officiel (91 runs, mars 2025 à novembre 2026, validation croisée, corrélation bivariée) : jour 5 environ 0,95, jour 10 : 0,89 (CEPMMT) et 0,81 (GEFS), jour 14 : 0,80 et 0,72 ; GEFS jour 20 : 0,63, jour 28 : 0,55. Poids retenus : 75 % CEPMMT, 25 % GEFS.
-- Probabilités de MJO active fiables jusqu'à 14 jours ; au-delà, le GEFS seul (trop dispersé) ne fait pas mieux que la climatologie, donc rien n'est publié.
+- Qualité contre le RMM officiel (91 runs, mars 2025 à novembre 2026, validation croisée, corrélation bivariée) : jour 5 environ 0,95, jour 10 : 0,89 (CEPMMT) et 0,81 (GEFS), jour 14 : 0,80 et 0,72 ; GEFS jour 20 : 0,63, jour 28 : 0,55. Poids : voir la calibration.
+- Calibration (`src/calibrer.py`) : facteurs de moyenne et de dispersion, poids et incertitude par échéance, réajustés chaque jour sur les prévisions vérifiées, avec garde-fou sur les 45 derniers jours. Modèle statistique (`src/statistique.py`) utile jusqu'à 14 jours seulement.
+- Gain en validation croisée (score de Brier sur 9 catégories, plus petit = meilleur) : semaine 1 : 0,301 à 0,269 ; semaine 2 : 0,557 à 0,517 ; semaine 3 : 0,812 à 0,703 (climatologie : 0,807). La corrélation de la moyenne ne change pas. Probabilités publiées sur 21 jours ; en semaine 4, le gain sur l'activité est trop faible.
+- Les biais par échéance (`data/biais_previsions.npz`) ne se réajustent pas seuls : relancer l'extraction et `src/evaluer.py` une à deux fois par an, ou si un modèle change de version.
 - ACCESS-S2 (BoM) : prévisions non téléchargeables automatiquement. Les valeurs lues à la main sont suivies hors du dépôt.
 - Vérification : `src/evaluer.py` (scores sur 91 prévisions passées, `data/scores_previsions.csv`) et `src/verifier.py` (suivi quotidien à partir de l'archive). L'archive du 24 novembre au 28 décembre 2026 a été reconstituée avec 10 scénarios par modèle, un run tous les deux jours.
-- Constats : le CEPMMT sous-estime l'amplitude moyenne (0,84 à 10 jours, 0,81 à 14 jours) ; le GEFS disperse trop ses scénarios ; les prévisions partant d'une MJO faible sont moins sûres (corrélation à 14 jours : 0,78 contre 0,81 pour le CEPMMT, 0,64 contre 0,77 pour le GEFS).
+- Constats : les scénarios du CEPMMT ont une amplitude juste (0,95 à 1,04 fois l'observée) ; seule leur moyenne s'aplatit, ce qui est normal. Ceux du GEFS sont trop forts (1,3 fois à 10 jours, 1,6 fois à 28 jours) ; les prévisions partant d'une MJO faible sont moins sûres (corrélation à 14 jours : 0,78 contre 0,81 pour le CEPMMT, 0,64 contre 0,77 pour le GEFS).
 - Le fichier du BoM ayant servi au test a été fourni à la main ; il ne doit pas être déposé ici (redistribution non autorisée).
 - RMM officiel, consultable à la main : `https://www.bom.gov.au/clim_data/IDCKGEM000/rmm.74toRealtime.txt`. L'ancienne adresse (`/climate/mjo/graphics/`) s'arrête en février 2024.
 - Cas limites (`src/etat.py`) : « limite » entre 0,9 et 1,1 d'amplitude ; deux phases affichées à moins de 3° d'une frontière. Marges tirées de la comparaison au BoM.
@@ -32,6 +34,6 @@ Mémoire du projet entre les sessions. Note de cadrage : https://claude.ai/artif
 - [x] 2. Observation : diagramme de phase des 40 derniers jours, amplitude, cas limites (frontière de phase, seuil de 1), visuels pour X
 - [x] 3. Prévisions des modèles : RMM prévu calculé avec `src/rmm.py` (GFS et GEFS, CEPMMT), moyenne et dispersion ; archiver les prévisions dès le premier jour
 - [x] 4. Vérification : scores par modèle et par échéance, suivi quotidien « prévu / observé »
-- [ ] 5. Auto-amélioration : amplitude, dispersion, modèle statistique indépendant, puis réajustement automatique des poids et des biais
+- [x] 5. Auto-amélioration : dispersion, modèle statistique, réajustement quotidien des poids et des facteurs
 - [ ] 6. Régimes de temps : fréquences après chaque phase depuis 1991, ENSO et vortex polaire, probabilités à 2 à 3 semaines pour l'Europe
 - [ ] En option : OMI et VP200

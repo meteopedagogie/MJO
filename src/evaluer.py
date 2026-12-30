@@ -2,7 +2,7 @@
 
 Usage : evaluer.py DOSSIER_EXTRAITS DOSSIER_PREVISIONS FICHIER_RMM_DU_BOM
 DOSSIER_PREVISIONS contient les fichiers modele_AAAAMMJJ.npz (branche donnees-previsions).
-Écrit data/biais_previsions.npz et data/scores_previsions.csv. Les biais utilisés pour les scores
+Écrit data/biais_previsions.npz, data/scores_previsions.csv et data/reprevisions.npz (exemples de calibrer.py). Les biais utilisés pour les scores
 sont toujours appris sur d'autres périodes (blocs de 4 mois).
 """
 import re
@@ -78,6 +78,8 @@ def preparer(extraits, dossier, fichier_bom):
 def main():
     rmm_prevu, runs, observe, veille, biais = preparer(*sys.argv[1:4])
     np.savez_compressed(DONNEES / "biais_previsions.npz", **{m: np.round(b, 3).astype("float32") for m, b in biais.items()})
+    np.savez_compressed(DONNEES / "reprevisions.npz", runs=np.array(runs, dtype="datetime64[D]"),
+                        **{m: v.astype("float16") for m, v in rmm_prevu.items()})
     moyennes = {**{m: v.mean(axis=1) for m, v in rmm_prevu.items()}, "persistance": np.repeat(veille[:, None], 35, axis=1)}
     lignes = []
     for m, v in moyennes.items():

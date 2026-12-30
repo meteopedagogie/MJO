@@ -30,10 +30,10 @@ def periode(r):
 
 
 def entete(fig, r, sous_titre, titre=None, sources=SOURCES):
-    d, grand = r.iloc[-1], fig.get_figheight() > 5
+    d = r.iloc[-1]
     fig.text(0.04, 0.957, titre or etat.titre(d.rmm1, d.rmm2, int(d.phase), d.amplitude), fontsize=20, weight="bold", va="center")
     fig.text(0.04, 0.957 - 0.34 / fig.get_figheight(), sous_titre, fontsize=12, color=DISCRET, va="center")
-    y = 0.035 if grand else 0.055
+    y = 0.27 / fig.get_figheight()
     fig.text(0.04, y, sources, fontsize=9, color=DISCRET, va="center", linespacing=1.35)
     signer(fig, 0.97, y, SIGNATURE, ha="right", va="center", fontsize=12, fontweight="bold", color=ENCRE, echelle=2.2)
 
@@ -218,7 +218,7 @@ def probabilites(r, p, titre):
         for k in range(v.shape[1]):
             ax.add_patch(plt.Rectangle((k + 0.03, y[i] + 0.04), 0.94, 0.92, facecolor=teintes(v[i, k] / 100), edgecolor=TRAIT, lw=0.5))
             if round(v[i, k]) >= 10:
-                ax.text(k + 0.5, y[i] + 0.5, f"{v[i, k]:.0f}", ha="center", va="center", fontsize=11,
+                ax.text(k + 0.5, y[i] + 0.5, f"{v[i, k]:.0f}", ha="center", va="center", fontsize=10,
                         color="white" if v[i, k] > 45 else ENCRE)
     ax.set(xlim=(0, v.shape[1]), ylim=(9.4, 0))
     ax.set_yticks(y + 0.5, [f"Phase {q}" for q in range(1, 9)] + ["MJO faible"], color=ENCRE)
@@ -226,7 +226,7 @@ def probabilites(r, p, titre):
                   [etat.date_courte(j).replace(" ", "\n") if k == 0 or j.day == 1 else str(j.day) for k, j in enumerate(p.index)])
     ax.tick_params(length=0, pad=5, labelsize=11)
     ax.spines[:].set_visible(False)
-    entete(fig, r, "Probabilité en %, modèles européen (75 %) et américain (25 %)", titre, SOURCES_PREVISION)
+    entete(fig, r, "Probabilité en %, combinaison des modèles européen, américain et statistique", titre, SOURCES_PREVISION)
     return fig
 
 
