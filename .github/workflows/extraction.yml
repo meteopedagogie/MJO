@@ -13,15 +13,12 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {nom: olr, commande: "olr"}
-          - {nom: historique, commande: "vents_historiques"}
-          - {nom: controle, commande: "vents_recents 2022-12-01 2022-12-20"}
-          - {nom: recent, commande: "vents_recents 2026-07-01"}
+          - {nom: recent, commande: "vents_recents 2022-12-21"}
     steps:
       - uses: actions/checkout@v7
       - run: pip install -q numpy xarray netCDF4 zarr gcsfs dask scipy
       - run: time python src/extraire.py ${{ matrix.commande }}
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: ${{ matrix.nom }}
           path: "*.npz"
