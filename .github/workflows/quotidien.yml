@@ -1,0 +1,65 @@
+name: Suivi quotidien
+
+on:
+  schedule:
+    - cron: "23 10 * * *" # 10 h 23 UTC, 5 h 23 à Lima
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["src/**", "tests/**", ".github/workflows/quotidien.yml"]
+
+concurrency:
+  group: suivi-quotidien
+
+permissions:
+  contents: read
+
+jobs:
+  donnees:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    outputs:
+      rmm: ${{ steps.rmm.outcome }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Tests
+        run: python3 -m unittest discover tests
+      - name: Télécharger le RMM
+        id: rmm
+        continue-on-error: true
+        run: python3 src/telecharger_rmm.py
+      - name: Générer la page
+        run: python3 src/generer_page.py
+      - name: Enregistrer les données
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data docs
+          git diff --cached --quiet || { git commit -m "Mise à jour quotidienne du RMM" && git push; }
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: docs
+
+  publication:
+    needs: donnees
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    steps:
+      - id: pages
+        uses: actions/deploy-pages@v5
+
+  alerte:
+    needs: donnees
+    if: always() && needs.donnees.outputs.rmm == 'failure'
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          echo "::error::Téléchargement du RMM en échec : l'archive précédente est conservée."
+          exit 1
