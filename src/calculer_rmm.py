@@ -1,8 +1,8 @@
 """Mise à jour quotidienne : complète data/bandes/ puis recalcule data/rmm.csv.
 
-Vents : analyses du GFS, disponibles jusqu'à la veille. OLR : produit CBO de la NOAA, qui a environ
-4 jours de retard ; les derniers jours utilisent l'OLR du GFS et sont marqués provisoires.
-
+Vents : moyenne des analyses du CEPMMT (IFS) et de la NOAA (GFS), disponibles jusqu'à la veille.
+OLR : observations CBO de la NOAA, avec environ 4 jours de retard ; les derniers jours utilisent la
+moyenne des deux modèles et sont marqués provisoires. Si un modèle manque, l'autre suffit.
 Si une source est indisponible, les fichiers existants sont conservés et le code de sortie est 1.
 """
 import sys
@@ -13,14 +13,16 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
+import cep
 import gfs
 import rmm
 
 DONNEES = Path(__file__).resolve().parent.parent / "data"
 OLR = "https://downloads.psl.noaa.gov/Datasets/cpc_blended_olr-2.5deg/olr.cbo-2.5deg.day.mean.nc"
 LONGITUDES = np.arange(0, 360, 2.5)
-DECIMALES = {"olr": 1, "olr_gfs": 1, "u850": 2, "u200": 2}
-RATTRAPAGE = 10  # jours récents où l'on cherche des analyses du GFS manquantes
+MODELES = {"gfs": gfs, "cep": cep}
+DECIMALES = {"olr": 1, **{f"{m}_{c}": d for m in MODELES for c, d in (("olr", 1), ("u850", 2), ("u200", 2))}}
+RATTRAPAGE = 10  # jours récents où l'on cherche des analyses manquantes
 JOURS_REVISES = 30  # l'OLR récente est provisoire : on la relit chaque jour
 
 
@@ -57,16 +59,20 @@ def nouvelle_olr(ancienne):
     return completer(ancienne, tableau(b.time.values, b.values, "olr"))
 
 
-def ajouter_gfs(bandes, modele, hier):
-    """Ajoute les jours manquants du GFS, corrigés de son biais moyen."""
+def ajouter_modele(nom, bandes, modele, hier):
+    """Ajoute les jours manquants d'un modèle, corrigés de son biais moyen."""
     voulus = pd.date_range(hier - pd.Timedelta(days=RATTRAPAGE - 1), hier)
-    jours = gfs.lire_jours(voulus.difference(bandes["u850"].index))
-    if jours:
-        for nom, champ in (("u850", "u850"), ("u200", "u200"), ("olr_gfs", "olr")):
-            valeurs = np.array([v[champ] for v in jours.values()]) + modele[f"biais_{champ}"]
-            bandes[nom] = completer(bandes[nom], tableau(list(jours), valeurs, nom))
-    if bandes["u850"].index[-1] < hier:
-        raise ValueError(f"analyses incomplètes, dernier jour {bandes['u850'].index[-1]:%Y-%m-%d}")
+    jours = MODELES[nom].lire_jours(voulus.difference(bandes[f"{nom}_u850"].index))
+    for c in rmm.CHAMPS if jours else ():
+        valeurs = np.array([v[c] for v in jours.values()]) + modele[f"biais_{nom}_{c}"]
+        bandes[f"{nom}_{c}"] = completer(bandes[f"{nom}_{c}"], tableau(list(jours), valeurs, f"{nom}_{c}"))
+    if bandes[f"{nom}_u850"].index[-1] < hier:
+        raise ValueError(f"analyses incomplètes, dernier jour {bandes[f'{nom}_u850'].index[-1]:%Y-%m-%d}")
+
+
+def moyenne_modeles(bandes, champ):
+    """Moyenne des modèles disponibles chaque jour."""
+    return pd.concat([bandes[f"{m}_{champ}"] for m in MODELES]).groupby(level=0).mean()
 
 
 def charger_modele():
@@ -77,8 +83,9 @@ def charger_modele():
 def calculer(bandes, modele):
     """RMM des jours où les vents et les 120 jours précédents sont disponibles."""
     fin_cbo = bandes["olr"].index[-1]
-    olr = pd.concat([bandes["olr"], bandes["olr_gfs"][bandes["olr_gfs"].index > fin_cbo]])
-    series = {"olr": olr, "u850": bandes["u850"], "u200": bandes["u200"]}
+    prevue = moyenne_modeles(bandes, "olr")
+    series = {"olr": pd.concat([bandes["olr"], prevue[prevue.index > fin_cbo]]),
+              "u850": moyenne_modeles(bandes, "u850"), "u200": moyenne_modeles(bandes, "u200")}
     dates = pd.date_range(max(b.index[0] for b in series.values()), min(b.index[-1] for b in series.values()))
     champs = {c: b.reindex(dates).interpolate(limit=3).to_numpy() for c, b in series.items()}
     if any(np.isnan(x).any() for x in champs.values()):
@@ -103,10 +110,11 @@ def main():
         bandes["olr"] = nouvelle_olr(bandes["olr"])
     except Exception as e:  # réseau, format : on garde les données de la veille
         erreurs.append(f"OLR : {type(e).__name__} {e}")
-    try:
-        ajouter_gfs(bandes, modele, hier)
-    except Exception as e:
-        erreurs.append(f"GFS : {type(e).__name__} {e}")
+    for nom in MODELES:
+        try:
+            ajouter_modele(nom, bandes, modele, hier)
+        except Exception as e:
+            erreurs.append(f"{nom.upper()} : {type(e).__name__} {e}")
     try:
         r = calculer(bandes, modele)
     except ValueError as e:
@@ -117,7 +125,7 @@ def main():
     complet = completer(lire_rmm(), r)
     complet = complet.astype({"phase": int, "provisoire": int})
     complet.to_csv(DONNEES / "rmm.csv", date_format="%Y-%m-%d")
-    print("Dernier jour :", ", ".join(f"{c} {b.index[-1]:%Y-%m-%d}" for c, b in bandes.items()),
+    print("Dernier jour :", ", ".join(f"{c} {bandes[c].index[-1]:%Y-%m-%d}" for c in ("olr", "gfs_u850", "cep_u850")),
           f"| RMM {complet.index[-1]:%Y-%m-%d}")
     for e in erreurs:
         print("Échec,", e, file=sys.stderr)

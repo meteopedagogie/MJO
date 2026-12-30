@@ -4,18 +4,22 @@ from pathlib import Path
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
-from matplotlib import patheffects
+from matplotlib import font_manager, patheffects
 import numpy as np
 import pandas as pd
 
 import etat
+from signature import signer
 
 DOCS = Path(__file__).resolve().parent.parent / "docs"
 JOURS = 40
 ENCRE, DISCRET, TRAIT = "#14202b", "#5b6873", "#c9d2d9"
 ACCENT, ZONE = "#0b6b8a", "#eef3f6"
-SIGNATURE = "Météo Pédagogie · RMM recalculé, données NOAA"
-STYLE = {"font.family": "DejaVu Sans", "font.size": 12, "text.color": ENCRE, "axes.edgecolor": TRAIT,
+SOURCES = "Sources : CEPMMT, NOAA\nCalage : ERA5 (Copernicus), BoM"
+SIGNATURE = "Réalisation : @MeteoPedagogie"
+for police in (DOCS.parent / "polices").glob("*.otf"):
+    font_manager.fontManager.addfont(police)
+STYLE = {"font.family": "Inter", "font.size": 12, "text.color": ENCRE, "axes.edgecolor": TRAIT,
          "axes.labelcolor": DISCRET, "xtick.color": DISCRET, "ytick.color": DISCRET, "savefig.dpi": 200}
 
 
@@ -24,22 +28,25 @@ def periode(r):
 
 
 def entete(fig, r, sous_titre):
-    d = r.iloc[-1]
-    fig.text(0.04, 0.955, etat.titre(d.rmm1, d.rmm2, int(d.phase), d.amplitude), fontsize=19, weight="bold", va="center")
-    fig.text(0.04, 0.905 if fig.get_figheight() > 5 else 0.865, sous_titre, fontsize=12, color=DISCRET, va="center")
-    fig.text(0.04, 0.022 if fig.get_figheight() > 5 else 0.035, SIGNATURE, fontsize=9, color=DISCRET, va="center")
+    d, grand = r.iloc[-1], fig.get_figheight() > 5
+    fig.text(0.04, 0.957, etat.titre(d.rmm1, d.rmm2, int(d.phase), d.amplitude), fontsize=20, weight="bold", va="center")
+    fig.text(0.04, 0.912 if grand else 0.87, sous_titre, fontsize=12, color=DISCRET, va="center")
+    y = 0.035 if grand else 0.055
+    fig.text(0.04, y, SOURCES, fontsize=9, color=DISCRET, va="center", linespacing=1.35)
+    signer(fig, 0.97, y, SIGNATURE, ha="right", va="center", fontsize=12, fontweight="bold", color=ENCRE, echelle=2.2)
 
 
 def points(ax, x, y, provisoire, couleurs, taille=26):
     p = provisoire.astype(bool)
-    ax.scatter(x[~p], y[~p], s=taille, color=couleurs[~p], zorder=4)
-    ax.scatter(x[p], y[p], s=taille, facecolor="white", edgecolor=couleurs[p], linewidth=1.6, zorder=4)
+    taille = np.broadcast_to(taille, x.shape)
+    ax.scatter(x[~p], y[~p], s=taille[~p], color=couleurs[~p], zorder=4)
+    ax.scatter(x[p], y[p], s=taille[p], facecolor="white", edgecolor=couleurs[p], linewidth=1.6, zorder=4)
 
 
 def diagramme(r):
     """Trajectoire dans le plan (RMM1, RMM2) : clair pour les jours anciens, foncé pour les récents."""
-    fig = plt.figure(figsize=(6, 6.6))
-    ax = fig.add_axes([0.1, 0.1, 0.8, 0.8 * 6 / 6.6])
+    fig = plt.figure(figsize=(6, 6.8))
+    ax = fig.add_axes([0.1, 0.125, 0.8, 0.8 * 6 / 6.8])
     limite = max(3.0, np.ceil(r.amplitude.max() * 2 + 0.4) / 2)
     ax.set(xlim=(-limite, limite), ylim=(-limite, limite), xticks=[], yticks=[], aspect="equal")
     for a in np.radians([0, 45, 90, 135]):
@@ -61,16 +68,18 @@ def diagramme(r):
     couleurs = matplotlib.colors.LinearSegmentedColormap.from_list("t", ["#a9cbd8", ACCENT, "#06374a"])(np.linspace(0, 1, n))
     for i in range(n - 1):
         ax.plot(x[i:i + 2], y[i:i + 2], color=couleurs[i + 1], lw=2.2, solid_capstyle="round", zorder=3)
-    points(ax, x, y, r.provisoire.to_numpy(), couleurs)
+    reperes = etat.reperes(r.index)
+    tailles = np.where(np.isin(np.arange(n), list(reperes)), 34, 9)
+    points(ax, x, y, r.provisoire.to_numpy(), couleurs, tailles)
     ax.scatter(x[-1], y[-1], s=130, facecolor="white", edgecolor=couleurs[-1], linewidth=3, zorder=5)
 
-    # Étiquettes : premier jour, pic, dernier jour, puis « MJO faible », là où elles gênent le moins.
+    # Une date tous les 3 jours, puis « faible », là où elles gênent le moins ; un trait relie les dates éloignées.
     courbe = np.column_stack([np.interp(np.linspace(0, n - 1, 12 * n), np.arange(n), v) for v in (x, y)])
     pouce = 2 * limite / 4.8  # unités du graphique par pouce
     prises = [(cx, cy, 0.13 * pouce, 0.15 * pouce) for cx, cy in numeros]
 
     def placer(texte, candidats, taille, **options):
-        demi_l, demi_h = 0.0046 * taille * len(texte) * pouce, 0.0095 * taille * pouce
+        demi_l, demi_h = 0.0041 * taille * len(texte) * pouce, 0.0095 * taille * pouce
         def gene(c):
             hors = max(abs(c[0]) + demi_l, abs(c[1]) + demi_h) > limite * 0.99
             touche = ((np.abs(courbe[:, 0] - c[0]) < demi_l + 0.05 * pouce)
@@ -81,18 +90,19 @@ def diagramme(r):
         prises.append((c[0], c[1], demi_l, demi_h))
         t = ax.text(c[0], c[1], texte, ha="center", va="center", fontsize=taille, zorder=6, **options)
         t.set_path_effects([patheffects.withStroke(linewidth=3, foreground="white")])
+        return c[0], c[1]
 
-    pic = int(np.argmax(r.amplitude.to_numpy()))
-    choisis = [n - 1] + [i for i in (pic, 0) if n - 1 - i > 3 and np.hypot(x[i] - x[-1], y[i] - y[-1]) > 0.5]
-    for i in dict.fromkeys(choisis):
-        texte = etat.date_courte(r.index[i])
-        candidats = []
-        for marge in (0.12, 0.2, 0.3, 0.42):
+    for i in sorted(reperes, reverse=True):
+        texte, dernier = reperes[i], i == n - 1
+        taille, candidats = (12, []) if dernier else (10, [])
+        for marge in (0.08, 0.14, 0.22, 0.32, 0.45, 0.6, 0.8):
             for angle in np.radians(np.arange(0, 360, 15)):
                 dx, dy = np.cos(angle), np.sin(angle)
-                candidats.append((x[i] + dx * (marge + 0.0055 * 12 * len(texte)) * pouce,
-                                  y[i] + dy * (marge + 0.1) * pouce, 20 * marge))
-        placer(texte, candidats, 12, weight="bold" if i == n - 1 else "normal")
+                candidats.append((x[i] + dx * (marge + 0.0041 * taille * len(texte)) * pouce,
+                                  y[i] + dy * (marge + 0.08) * pouce, 40 * marge))
+        cx, cy = placer(texte, candidats, taille, weight="bold" if dernier else "normal")
+        if np.hypot(cx - x[i], cy - y[i]) > (0.36 + 0.0041 * taille * len(texte)) * pouce:
+            ax.plot([x[i], cx], [y[i], cy], color=DISCRET, lw=0.7, zorder=2.5)
     dedans = [(0.62 * k * np.cos(q), 0.8 * k * np.sin(q), 0) for k in (1, 0.8) for q in np.radians(np.arange(0, 360, 15))]
     placer("faible", dedans, 10, color=DISCRET)
     entete(fig, r, periode(r) + (" (cercles creux : provisoire)" if r.provisoire.any() else ""))
@@ -102,7 +112,7 @@ def diagramme(r):
 def amplitude(r):
     """Amplitude quotidienne, zone limite autour du seuil et phase des jours actifs."""
     fig = plt.figure(figsize=(8, 4.5))
-    ax = fig.add_axes([0.075, 0.25, 0.79, 0.56])
+    ax = fig.add_axes([0.075, 0.27, 0.79, 0.54])
     haut = max(2.0, np.ceil(r.amplitude.max() * 2 + 0.3) / 2)
     t, a = np.arange(len(r)), r.amplitude.to_numpy()
     ax.axhspan(1 - etat.MARGE_SEUIL, 1 + etat.MARGE_SEUIL, color="#dbe6eb", lw=0, zorder=0)
@@ -112,7 +122,8 @@ def amplitude(r):
     points(ax, t, a, r.provisoire.to_numpy(), np.array([ACCENT] * len(r)), 22)
     ax.set(xlim=(-0.7, len(r) - 0.3), ylim=(0, haut), yticks=np.arange(0, haut + 0.1, 0.5), ylabel="Amplitude")
     ax.set_yticks(ax.get_yticks(), [etat.nombre(v, 1) for v in ax.get_yticks()])
-    ax.set_xticks(t[::-7][::-1], [etat.date_courte(j) for j in r.index[::-7][::-1]])
+    reperes = etat.reperes(r.index)
+    ax.set_xticks(list(reperes), list(reperes.values()))
     ax.tick_params(length=0, pad=6, labelsize=11)
     ax.xaxis.set_tick_params(pad=30)
     ax.spines[["top", "right", "left"]].set_visible(False)

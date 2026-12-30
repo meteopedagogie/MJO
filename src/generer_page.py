@@ -39,7 +39,9 @@ def construire(jours, maintenant):
 * {{ box-sizing:border-box; }}
 body {{ margin:0; background:var(--fond); color:var(--encre); font:16px/1.5 system-ui,sans-serif; }}
 main {{ max-width:760px; margin:auto; padding:32px 16px; }}
-h1 {{ font-size:1rem; color:var(--discret); margin:0 0 16px; }}
+header {{ display:flex; align-items:center; gap:12px; margin-bottom:16px; }}
+header p {{ margin:0; font-weight:700; }}
+h1 {{ font-size:1rem; color:var(--discret); margin:0; }}
 section {{ background:var(--carte); border:1px solid var(--trait); border-radius:12px; padding:24px; margin-bottom:16px; }}
 h2 {{ font-size:1.1rem; margin:0 0 12px; }}
 .titre {{ font-size:2rem; line-height:1.2; font-weight:700; margin:0 0 8px; color:var(--accent); }}
@@ -54,12 +56,13 @@ th:first-child, td:first-child {{ text-align:left; padding-left:0; }}
 tr:last-child td {{ border-bottom:0; }}
 a {{ color:var(--accent); }}
 img {{ display:block; width:100%; height:auto; border-radius:8px; margin-bottom:12px; }}
+header img {{ width:48px; margin:0; border-radius:50%; }}
 @media (max-width:520px) {{ section {{ padding:20px 16px; }} td, th {{ font-size:.85rem; }} th:nth-child(n+5), td:nth-child(n+5) {{ display:none; }} }}
 </style>
 </head>
 <body>
 <main>
-<h1>Suivi de la MJO (oscillation de Madden-Julian)</h1>
+<header><img src="logo.png" width="48" height="48" alt="Logo Météo Pédagogie"><div><h1>Suivi de la MJO (oscillation de Madden-Julian)</h1><p>Réalisation : <a href="https://x.com/MeteoPedagogie">@MeteoPedagogie</a></p></div></header>
 {alerte}
 <section>
 <p class="titre">{titre}</p>
@@ -68,7 +71,7 @@ img {{ display:block; width:100%; height:auto; border-radius:8px; margin-bottom:
 </section>
 <section>
 <h2>Diagramme de phase, 40 derniers jours</h2>
-<a href="diagramme_phase.png"><img src="diagramme_phase.png?{jour:%Y%m%d}" width="1200" height="1320" alt="Trajectoire de la MJO dans le diagramme de phase du RMM. {titre} le {date_fr(jour)}, amplitude {nombre(amplitude)}."></a>
+<a href="diagramme_phase.png"><img src="diagramme_phase.png?{jour:%Y%m%d}" width="1200" height="1360" alt="Trajectoire de la MJO dans le diagramme de phase du RMM. {titre} le {date_fr(jour)}, amplitude {nombre(amplitude)}."></a>
 <p class="discret">Plus la courbe est loin du centre, plus la MJO est forte. Elle tourne en général dans le sens inverse des aiguilles d’une montre, de l’océan Indien vers le Pacifique.</p>
 </section>
 <section>
@@ -88,9 +91,11 @@ img {{ display:block; width:100%; height:auto; border-radius:8px; margin-bottom:
 <footer>
 <p>Indice RMM recalculé par Météo Pédagogie selon la méthode de Wheeler et Hendon (2004). Ce n’est pas l’indice officiel
 du Bureau of Meteorology, mais il en est très proche : corrélation de 0,99 et même phase environ 9 jours sur 10, sur les années de test 2020-2022 et 2024-2026.</p>
-<p>Données : OLR et analyses du modèle GFS de la <a href="https://www.noaa.gov/">NOAA</a>. L’étalonnage utilise ERA5
-(contient des informations modifiées du service Copernicus Climate Change).
-Page générée le {date_fr(maintenant)} à {maintenant:%H:%M} UTC. Météo Pédagogie.</p>
+<p>Sources du calcul quotidien : analyses des modèles du <a href="https://www.ecmwf.int/">CEPMMT</a> (Europe, IFS, licence CC-BY-4.0)
+et de la <a href="https://www.noaa.gov/">NOAA</a> (États-Unis, GFS), à parts égales pour les vents ; OLR observée par satellite (NOAA CPC).
+Calage : réanalyse ERA5 (contient des informations modifiées du service Copernicus Climate Change) et indice RMM du
+<a href="https://www.bom.gov.au/climate/mjo/">Bureau of Meteorology</a> (Australie).</p>
+<p>Page générée le {date_fr(maintenant)} à {maintenant:%H:%M} UTC. Réalisation : @MeteoPedagogie.</p>
 </footer>
 </main>
 </body>

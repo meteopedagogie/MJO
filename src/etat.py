@@ -61,3 +61,14 @@ def detail(rmm1, rmm2, phase, amplitude):
     if s == "limite":
         return f"L’amplitude est proche du seuil d’activité. L’indice pointe vers {REGIONS[phase]}."
     return f"Convection renforcée sur {REGIONS[phase]}."
+
+
+def reperes(dates, pas=3):
+    """{indice: étiquette} tous les `pas` jours en partant du dernier ; le mois n'est écrit que s'il change."""
+    choisis, mois, sortie = list(range(len(dates) - 1, -1, -pas))[::-1], None, {}
+    for i in choisis:
+        j = dates[i]
+        complet = j.month != mois or i == len(dates) - 1
+        sortie[i] = date_courte(j) if complet else str(j.day)
+        mois = j.month
+    return sortie

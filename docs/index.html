@@ -10,7 +10,9 @@
 * { box-sizing:border-box; }
 body { margin:0; background:var(--fond); color:var(--encre); font:16px/1.5 system-ui,sans-serif; }
 main { max-width:760px; margin:auto; padding:32px 16px; }
-h1 { font-size:1rem; color:var(--discret); margin:0 0 16px; }
+header { display:flex; align-items:center; gap:12px; margin-bottom:16px; }
+header p { margin:0; font-weight:700; }
+h1 { font-size:1rem; color:var(--discret); margin:0; }
 section { background:var(--carte); border:1px solid var(--trait); border-radius:12px; padding:24px; margin-bottom:16px; }
 h2 { font-size:1.1rem; margin:0 0 12px; }
 .titre { font-size:2rem; line-height:1.2; font-weight:700; margin:0 0 8px; color:var(--accent); }
@@ -25,12 +27,13 @@ th:first-child, td:first-child { text-align:left; padding-left:0; }
 tr:last-child td { border-bottom:0; }
 a { color:var(--accent); }
 img { display:block; width:100%; height:auto; border-radius:8px; margin-bottom:12px; }
+header img { width:48px; margin:0; border-radius:50%; }
 @media (max-width:520px) { section { padding:20px 16px; } td, th { font-size:.85rem; } th:nth-child(n+5), td:nth-child(n+5) { display:none; } }
 </style>
 </head>
 <body>
 <main>
-<h1>Suivi de la MJO (oscillation de Madden-Julian)</h1>
+<header><img src="logo.png" width="48" height="48" alt="Logo Météo Pédagogie"><div><h1>Suivi de la MJO (oscillation de Madden-Julian)</h1><p>Réalisation : <a href="https://x.com/MeteoPedagogie">@MeteoPedagogie</a></p></div></header>
 
 <section>
 <p class="titre">MJO peu active</p>
@@ -39,7 +42,7 @@ img { display:block; width:100%; height:auto; border-radius:8px; margin-bottom:1
 </section>
 <section>
 <h2>Diagramme de phase, 40 derniers jours</h2>
-<a href="diagramme_phase.png"><img src="diagramme_phase.png?20261229" width="1200" height="1320" alt="Trajectoire de la MJO dans le diagramme de phase du RMM. MJO peu active le 29 décembre 2026, amplitude 0,71."></a>
+<a href="diagramme_phase.png"><img src="diagramme_phase.png?20261229" width="1200" height="1360" alt="Trajectoire de la MJO dans le diagramme de phase du RMM. MJO peu active le 29 décembre 2026, amplitude 0,71."></a>
 <p class="discret">Plus la courbe est loin du centre, plus la MJO est forte. Elle tourne en général dans le sens inverse des aiguilles d’une montre, de l’océan Indien vers le Pacifique.</p>
 </section>
 <section>
@@ -51,16 +54,16 @@ img { display:block; width:100%; height:auto; border-radius:8px; margin-bottom:1
 <div class="tableau"><table>
 <thead><tr><th>Date</th><th>Phase</th><th>Amplitude</th><th>Signal</th><th>RMM1</th><th>RMM2</th></tr></thead>
 <tbody>
-<tr><td>29 décembre*</td><td>6</td><td>0,71</td><td>faible</td><td>0,12</td><td>0,70</td></tr>
-<tr><td>28 décembre*</td><td>6</td><td>0,81</td><td>faible</td><td>0,36</td><td>0,72</td></tr>
-<tr><td>27 décembre*</td><td>5</td><td>0,89</td><td>faible</td><td>0,72</td><td>0,53</td></tr>
-<tr><td>26 décembre</td><td>5</td><td>0,89</td><td>faible</td><td>0,81</td><td>0,38</td></tr>
-<tr><td>25 décembre</td><td>5</td><td>0,69</td><td>faible</td><td>0,69</td><td>0,02</td></tr>
-<tr><td>24 décembre</td><td>5</td><td>0,56</td><td>faible</td><td>0,56</td><td>0,03</td></tr>
-<tr><td>23 décembre</td><td>4</td><td>0,37</td><td>faible</td><td>0,35</td><td>−0,14</td></tr>
-<tr><td>22 décembre</td><td>3</td><td>0,23</td><td>faible</td><td>0,07</td><td>−0,22</td></tr>
-<tr><td>21 décembre</td><td>3</td><td>0,22</td><td>faible</td><td>0,01</td><td>−0,22</td></tr>
-<tr><td>20 décembre</td><td>3</td><td>0,65</td><td>faible</td><td>0,27</td><td>−0,58</td></tr>
+<tr><td>29 décembre*</td><td>6</td><td>0,71</td><td>faible</td><td>0,11</td><td>0,70</td></tr>
+<tr><td>28 décembre*</td><td>6</td><td>0,86</td><td>faible</td><td>0,34</td><td>0,79</td></tr>
+<tr><td>27 décembre*</td><td>5</td><td>0,91</td><td>limite</td><td>0,70</td><td>0,58</td></tr>
+<tr><td>26 décembre</td><td>5</td><td>0,92</td><td>limite</td><td>0,81</td><td>0,43</td></tr>
+<tr><td>25 décembre</td><td>5</td><td>0,72</td><td>faible</td><td>0,71</td><td>0,08</td></tr>
+<tr><td>24 décembre</td><td>5</td><td>0,54</td><td>faible</td><td>0,54</td><td>0,08</td></tr>
+<tr><td>23 décembre</td><td>4</td><td>0,37</td><td>faible</td><td>0,36</td><td>−0,08</td></tr>
+<tr><td>22 décembre</td><td>3</td><td>0,17</td><td>faible</td><td>0,05</td><td>−0,16</td></tr>
+<tr><td>21 décembre</td><td>2</td><td>0,16</td><td>faible</td><td>−0,02</td><td>−0,16</td></tr>
+<tr><td>20 décembre</td><td>3</td><td>0,60</td><td>faible</td><td>0,24</td><td>−0,55</td></tr>
 </tbody>
 </table></div>
 <p class="discret">* Valeur provisoire, révisée quand l’OLR observée est disponible (environ 4 jours).<br>« Limite » : amplitude entre 0,9 et 1,1. « 2-3 » : à moins de 3° de la frontière entre deux phases.</p>
@@ -68,9 +71,11 @@ img { display:block; width:100%; height:auto; border-radius:8px; margin-bottom:1
 <footer>
 <p>Indice RMM recalculé par Météo Pédagogie selon la méthode de Wheeler et Hendon (2004). Ce n’est pas l’indice officiel
 du Bureau of Meteorology, mais il en est très proche : corrélation de 0,99 et même phase environ 9 jours sur 10, sur les années de test 2020-2022 et 2024-2026.</p>
-<p>Données : OLR et analyses du modèle GFS de la <a href="https://www.noaa.gov/">NOAA</a>. L’étalonnage utilise ERA5
-(contient des informations modifiées du service Copernicus Climate Change).
-Page générée le 30 décembre 2026 à 17:28 UTC. Météo Pédagogie.</p>
+<p>Sources du calcul quotidien : analyses des modèles du <a href="https://www.ecmwf.int/">CEPMMT</a> (Europe, IFS, licence CC-BY-4.0)
+et de la <a href="https://www.noaa.gov/">NOAA</a> (États-Unis, GFS), à parts égales pour les vents ; OLR observée par satellite (NOAA CPC).
+Calage : réanalyse ERA5 (contient des informations modifiées du service Copernicus Climate Change) et indice RMM du
+<a href="https://www.bom.gov.au/climate/mjo/">Bureau of Meteorology</a> (Australie).</p>
+<p>Page générée le 30 décembre 2026 à 17:40 UTC. Réalisation : @MeteoPedagogie.</p>
 </footer>
 </main>
 </body>
