@@ -3,7 +3,7 @@
 Vents : moyenne de 00 UTC au début et à la fin de chaque jour (un seul relevé quotidien dans la base).
 OLR : rayonnement cumulé, ramené à une moyenne quotidienne.
 
-Usage : rejeux_s2s.py CENTRE PART NOMBRE [NOMBRE_DE_DATES]   (clé dans CDSAPI_KEY)
+Usage : rejeux_s2s.py CENTRE PREMIER DERNIER [DOSSIER_DEJA_FAIT]   (clé dans CDSAPI_KEY)
 """
 import os
 import sys
@@ -17,9 +17,9 @@ from calculer_rmm import charger_modele
 from rejeux import ecarts_rmm
 
 JOURS = 35
-ANNEES = {"ecmwf": range(2006, 2026)}
-# Un départ toutes les deux semaines, jours impairs, dans l'ordre d'un balayage de l'année de plus en plus fin
-DATES = {"ecmwf": [f"{m:02d}-{j:02d}" for j in (1, 15) for m in (1, 7, 4, 10, 2, 8, 5, 11, 3, 9, 6, 12)]}
+ANNEES = {"ecmwf": range(2006, 2026), "eccc": range(2001, 2021)}
+# Un départ toutes les deux semaines environ : jours impairs (CEPMMT) qui tombent un lundi ou un jeudi en 2026 (Canada)
+DATES = "01-01 02-23 04-23 06-15 08-13 10-05 12-03 01-29 03-23 05-21 07-13 09-07 11-05 01-15 03-09 05-07 06-29 08-27 10-19 12-17 02-09 04-09 06-01 07-27 09-21 11-19".split()
 
 
 def demander(centre, date, annees, variable, fichier):
@@ -29,7 +29,7 @@ def demander(centre, date, annees, variable, fichier):
                "variable": [variable], "forecast_type": "perturbed_forecast", "leadtime_hour": [str(24 * k) for k in range(JOURS + 1)],
                "data_format": "grib", "area": [15, -180, -15, 180]}
     demande |= {"level_type": "pressure", "level_value": ["850_hpa", "200_hpa"]} if variable == "u_component_of_wind" else {"level_type": "single_level"}
-    cdsapi.Client(url="https://ecds.ecmwf.int/api", key=os.environ["CDSAPI_KEY"].strip(), quiet=False, retry_max=5, sleep_max=30).retrieve("s2s-reforecasts", demande, fichier)
+    cdsapi.Client(url="https://ecds.ecmwf.int/api", key=os.environ["CDSAPI_KEY"].strip(), quiet=True, retry_max=3, sleep_max=30).retrieve("s2s-reforecasts", demande, fichier)
 
 
 def lire(fichier):
@@ -72,10 +72,13 @@ def assembler(vents, olr):
     return sortie
 
 
-def main(centre, part=0, nombre=1, limite=None):
+def main(centre, premier, dernier, faits=""):
+    """Une demande à la fois, comme l'exige la base."""
     modele, manques = charger_modele(), 0
-    for date in DATES[centre][:int(limite) if limite else None][int(part)::int(nombre)]:
+    for date in DATES[int(premier):int(dernier)]:
         fichier, debut = Path(f"{centre}_{date}.npz"), time.time()
+        if faits and (Path(faits) / fichier.name).exists():
+            continue
         try:
             demander(centre, date, ANNEES[centre], "u_component_of_wind", "u.grib")
             print(date, "vents", round(time.time() - debut), "s", flush=True)

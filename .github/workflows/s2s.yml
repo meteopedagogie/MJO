@@ -10,8 +10,9 @@ jobs:
     timeout-minutes: 350
     strategy:
       fail-fast: false
+      max-parallel: 1
       matrix:
-        part: [0]
+        part: ["ecmwf 0 7", "ecmwf 7 13", "eccc 0 13", "ecmwf 13 20", "ecmwf 20 26", "eccc 13 26"]
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
@@ -19,7 +20,7 @@ jobs:
           python-version: "3.13"
           cache: pip
       - run: pip install -q -r requirements.txt cdsapi
-      - run: python src/rejeux_s2s.py ecmwf ${{ matrix.part }} 1 1
+      - run: git fetch -q --depth 1 origin donnees-rejeux && git worktree add -q --detach /tmp/faits FETCH_HEAD; python src/rejeux_s2s.py ${{ matrix.part }} /tmp/faits
         timeout-minutes: 330
         env:
           CDSAPI_KEY: ${{ secrets.CDSAPI_KEY }}
