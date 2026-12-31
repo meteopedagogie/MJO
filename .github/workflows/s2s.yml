@@ -1,0 +1,37 @@
+name: Rejeux S2S
+on:
+  push:
+    branches: [rejeux-s2s]
+permissions:
+  contents: write
+jobs:
+  s2s:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [0]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+          cache: pip
+      - run: pip install -q -r requirements.txt cdsapi
+      - run: python src/rejeux_s2s.py ecmwf ${{ matrix.part }} 1 1
+        timeout-minutes: 330
+        env:
+          CDSAPI_KEY: ${{ secrets.CDSAPI_KEY }}
+      - name: Déposer sur la branche donnees-rejeux
+        if: always()
+        run: |
+          ls *_*-*.npz; mkdir /tmp/s; cp *_*-*.npz /tmp/s/
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for i in $(seq 12); do
+            rm -rf /tmp/d; git worktree prune
+            git fetch -q --depth 1 origin donnees-rejeux && git worktree add -q --detach /tmp/d FETCH_HEAD
+            (cd /tmp/d && cp /tmp/s/*.npz . && git add . && git commit -qm "S2S, part ${{ matrix.part }}" && git push -q origin HEAD:donnees-rejeux) && exit 0
+            sleep $((RANDOM % 20 + 3))
+          done; exit 1
