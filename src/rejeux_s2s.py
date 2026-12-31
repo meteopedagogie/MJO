@@ -29,7 +29,7 @@ def demander(centre, date, annees, variable, fichier):
                "variable": [variable], "forecast_type": "perturbed_forecast", "leadtime_hour": [str(24 * k) for k in range(JOURS + 1)],
                "data_format": "grib", "area": [15, -180, -15, 180]}
     demande |= {"level_type": "pressure", "level_value": ["850_hpa", "200_hpa"]} if variable == "u_component_of_wind" else {"level_type": "single_level"}
-    cdsapi.Client(url="https://ecds.ecmwf.int/api", key=os.environ["CDSAPI_KEY"].strip(), quiet=True, retry_max=5, sleep_max=30).retrieve("s2s-reforecasts", demande, fichier)
+    cdsapi.Client(url="https://ecds.ecmwf.int/api", key=os.environ["CDSAPI_KEY"].strip(), quiet=False, retry_max=5, sleep_max=30).retrieve("s2s-reforecasts", demande, fichier)
 
 
 def lire(fichier):
@@ -87,7 +87,7 @@ def main(centre, part=0, nombre=1, limite=None):
             print(centre, date, len(r), "départs", next(iter(r.values())).shape, x.round(1), round(time.time() - debut), "s", flush=True)
         except Exception as e:
             manques += 1
-            print(f"{centre} {date} : {type(e).__name__} {str(e)[:600]}", file=sys.stderr, flush=True)
+            print(f"{centre} {date} : {type(e).__name__} {str(e)[:600]} {getattr(getattr(e, 'response', None), 'text', '')[:3000]}", file=sys.stderr, flush=True)
     return 1 if manques else 0
 
 
