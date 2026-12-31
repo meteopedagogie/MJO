@@ -32,6 +32,18 @@ def demander(centre, date, annees, variable, fichier):
     cdsapi.Client(url="https://ecds.ecmwf.int/api", key=os.environ["CDSAPI_KEY"].strip(), quiet=True, retry_max=3, sleep_max=30).retrieve("s2s-reforecasts", demande, fichier)
 
 
+def patienter(*demande):
+    """Si la file de la base est pleine, attend 10 minutes avant de redemander, puis renonce au bout d'une heure et demie."""
+    for essai in range(9):
+        try:
+            return demander(*demande)
+        except Exception as e:
+            if "queued requests" not in str(e) or essai == 8:
+                raise
+            print("File de la base pleine, nouvelle demande dans 10 minutes", flush=True)
+            time.sleep(600)
+
+
 def lire(fichier):
     """{(départ, scénario, champ, échéance en jours): 144 longitudes}"""
     import eccodes
@@ -80,9 +92,9 @@ def main(centre, premier, dernier, faits=""):
         if faits and (Path(faits) / fichier.name).exists():
             continue
         try:
-            demander(centre, date, ANNEES[centre], "u_component_of_wind", "u.grib")
+            patienter(centre, date, ANNEES[centre], "u_component_of_wind", "u.grib")
             print(date, "vents", round(time.time() - debut), "s", flush=True)
-            demander(centre, date, ANNEES[centre], "top_net_thermal_radiation", "olr.grib")
+            patienter(centre, date, ANNEES[centre], "top_net_thermal_radiation", "olr.grib")
             r = assembler(lire("u.grib"), lire("olr.grib"))
             np.savez_compressed(fichier, runs=np.array(list(r), dtype="datetime64[D]"), moyenne=np.array([x.mean(axis=0) for x in r.values()], dtype="float16"),
                                 ecarts=np.array([ecarts_rmm(x, d, modele) for d, x in r.items()], dtype="float16"))
@@ -91,6 +103,8 @@ def main(centre, premier, dernier, faits=""):
         except Exception as e:
             manques += 1
             print(f"{centre} {date} : {type(e).__name__} {str(e)[:600]} {getattr(getattr(e, 'response', None), 'text', '')[:3000]}", file=sys.stderr, flush=True)
+            if "queued requests" in str(e):
+                break
     return 1 if manques else 0
 
 

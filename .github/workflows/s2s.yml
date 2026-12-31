@@ -2,6 +2,8 @@ name: Rejeux S2S
 on:
   push:
     branches: [rejeux-s2s]
+concurrency:
+  group: s2s
 permissions:
   contents: write
 jobs:
@@ -12,7 +14,7 @@ jobs:
       fail-fast: false
       max-parallel: 1
       matrix:
-        part: ["ecmwf 0 7", "ecmwf 7 13", "eccc 0 13", "ecmwf 13 20", "ecmwf 20 26", "eccc 13 26"]
+        part: ["ecmwf 0 9", "ecmwf 9 18", "ecmwf 18 26", "eccc 0 13", "eccc 13 26"]
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
