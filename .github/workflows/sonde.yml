@@ -1,0 +1,23 @@
+name: Sonde S2S
+on:
+  push:
+    branches: [sonde-s2s]
+permissions:
+  contents: read
+jobs:
+  sonde:
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          CLE: ${{ secrets.CDSAPI_KEY }}
+        run: |
+          [ -n "$CLE" ] && echo "CLE PRESENTE" || echo "CLE ABSENTE"
+          for c in s2s-reforecasts s2s-forecasts; do echo "=== $c"
+          curl -s https://ecds.ecmwf.int/api/catalogue/v1/collections/$c > c.json
+          F=$(python3 -c "import json;print([l['href'] for l in json.load(open('c.json'))['links'] if l.get('rel')=='form'][0])")
+          curl -sL "$F" > f.json; python3 - <<'P'
+          import json
+          for w in json.load(open('f.json')):
+              print('##',w.get('name'),w.get('type'),str(w.get('details'))[:2600])
+          P
+          done
