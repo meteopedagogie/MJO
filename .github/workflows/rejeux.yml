@@ -1,0 +1,16 @@
+name: Rejeux
+on:
+  push:
+    branches: [rejeux]
+permissions:
+  contents: read
+jobs:
+  sonde:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          B=https://noaa-gefs-retrospective.s3.amazonaws.com
+          for m in c00 p10; do for d in 1-10 10-35; do curl -s "$B/?list-type=2&prefix=GEFSv12/reforecast/2010/2010010600/$m/Days:$d/" | grep -o '<Key>[^<]*' | grep -E 'ugrd_pres|ulwrf_tatm' ; done; done
+          for f in Days:1-10/ulwrf_tatm Days:1-10/ugrd_pres Days:1-10/ugrd_pres_abv700mb Days:10-35/ulwrf_tatm Days:10-35/ugrd_pres Days:10-35/ugrd_pres_abv700mb; do echo "== $f"; curl -s "$B/GEFSv12/reforecast/2010/2010010600/c00/${f}_2010010600_c00.grib2.idx" > i; grep -E ':(850|200) mb:|top of' i | head -8; echo ...; grep -E ':(850|200) mb:|top of' i | tail -3; done
+          for y in 2000 2019; do curl -s "$B/?list-type=2&prefix=GEFSv12/reforecast/$y/&delimiter=/" | grep -o '<Prefix>[^<]*' | sed -n '2,5p;$p'; done
+          curl -s "$B/GEFSv12/reforecast/2010/2010010600/c00/Days:1-10/ulwrf_tatm_2010010600_c00.grib2" -r 0-300 | xxd | head -5
