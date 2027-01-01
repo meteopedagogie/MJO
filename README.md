@@ -5,16 +5,16 @@ Suivi quotidien de l'oscillation de Madden-Julian, par Météo Pédagogie ([@Met
 ## Situation actuelle
 
 <!-- situation -->
-- **Le 30 décembre 2026** : MJO peu active, amplitude 0,81 (active à partir de 1)
-- **Trois semaines à venir** : MJO prévue faible, puis incertaine. Probabilité d’une MJO active : 20 %, 25 %, 44 %
-- **Régime de temps en Europe** : NAO−, le 30 décembre 2026
+- **Le 31 décembre 2026** : MJO peu active, amplitude 0,73 (active à partir de 1)
+- **Trois semaines à venir** : MJO prévue faible, puis incertaine. Probabilité d’une MJO active : 18 %, 20 %, 42 %
+- **Régime de temps en Europe** : NAO−, le 31 décembre 2026
 
 **[Tous les graphiques et le détail](https://meteopedagogie.github.io/MJO/)**
 
-<a href="https://meteopedagogie.github.io/MJO/"><img src="https://meteopedagogie.github.io/MJO/diagramme_phase.png?20261231T1110Z" width="49%" alt="Diagramme de phase de la MJO : MJO peu active"></a>
-<a href="https://meteopedagogie.github.io/MJO/"><img src="https://meteopedagogie.github.io/MJO/prevision.png?20261231T1110Z" width="49%" alt="Trajectoires prévues : MJO prévue faible, puis incertaine"></a>
+<a href="https://meteopedagogie.github.io/MJO/"><img src="https://meteopedagogie.github.io/MJO/diagramme_phase.png?20270101T1108Z" width="49%" alt="Diagramme de phase de la MJO : MJO peu active"></a>
+<a href="https://meteopedagogie.github.io/MJO/"><img src="https://meteopedagogie.github.io/MJO/prevision.png?20270101T1108Z" width="49%" alt="Trajectoires prévues : MJO prévue faible, puis incertaine"></a>
 
-<a href="https://meteopedagogie.github.io/MJO/"><img src="https://meteopedagogie.github.io/MJO/regime.png?20261231T1110Z" width="100%" alt="Régime de temps en Europe"></a>
+<a href="https://meteopedagogie.github.io/MJO/"><img src="https://meteopedagogie.github.io/MJO/regime.png?20270101T1108Z" width="100%" alt="Régime de temps en Europe"></a>
 <!-- /situation -->
 
 ## Fonctionnement
