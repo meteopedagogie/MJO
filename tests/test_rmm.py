@@ -12,6 +12,7 @@ import etat
 import graphiques
 import pandas as pd
 import prevoir
+import publiees
 import regimes
 import rmm
 import statistique
@@ -144,6 +145,25 @@ class TestRMM(unittest.TestCase):
         self.assertAlmostEqual(l["erreur"], attendu)
         self.assertTrue((suivi["jour"] - suivi["run"]).dt.days.eq(suivi["echeance"]).all())
         self.assertIn(5, set(verifier.bilan(suivi)["echeance"]))
+
+    def test_notes_de_la_prevision_publiee(self):
+        observe, ancien = lire_rmm(), publiees.FICHIER
+        jours = observe.index[-10:]
+        o = observe.loc[jours, ["rmm1", "rmm2"]].to_numpy(float)
+        parfaite = pd.DataFrame(np.eye(9)[np.where(np.hypot(*o.T) >= 1, rmm.phases(o), 0)], index=jours)
+        parfaite.insert(0, "rmm2", o[:, 1]), parfaite.insert(0, "rmm1", o[:, 0])
+        with tempfile.TemporaryDirectory() as d:
+            try:
+                publiees.FICHIER = Path(d) / "p.csv"
+                publiees.archiver(parfaite, jours[0])
+                publiees.archiver(parfaite, jours[0])  # même jour : remplacé, pas ajouté
+                self.assertEqual(len(publiees.lire()), 10)
+                b = publiees.bilan(publiees.noter(observe))
+            finally:
+                publiees.FICHIER = ancien
+        self.assertEqual(list(b["semaine"]), [1, 2])
+        self.assertEqual(b["note"].max(), 0)
+        self.assertGreater(b["climatologie"].min(), 0.3)
 
     def test_regimes(self):
         # La carte type de chaque régime doit être classée dans ce régime.

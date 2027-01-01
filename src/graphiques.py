@@ -270,6 +270,29 @@ def scores(r, t):
     return fig
 
 
+def fiabilite(r, t):
+    """Probabilité annoncée de MJO active et fréquence réellement observée, sur les prévisions passées."""
+    fig = plt.figure(figsize=(6, 7))
+    ax = fig.add_axes([0.14, 0.17, 0.82, 0.82 * 6 / 7])
+    ax.plot([0, 100], [0, 100], color=DISCRET, lw=1, ls=(0, (4, 3)), zorder=1)
+    ax.text(12, 8, "accord parfait", fontsize=11, color=DISCRET, rotation=45, rotation_mode="anchor", va="top")
+    for semaines, couleur, forme, decalage in (("1-2", ACCENT, "o", -0.6), ("3-4", "#b7791f", "D", 0.6)):
+        d = t[t["semaines"] == semaines]
+        x, y = d["annonce"] * 100 + decalage, d["arrive"] * 100
+        ax.errorbar(x, y, yerr=[y - d["bas"] * 100, d["haut"] * 100 - y], fmt="none", ecolor=couleur, elinewidth=1.6, alpha=0.55, zorder=2)
+        ax.scatter(x, y, s=75, marker=forme, color=couleur, edgecolor="white", linewidth=1, zorder=3, label=f"Semaines {semaines.replace('-', ' et ')}")
+    graduations = np.arange(0, 101, 20)
+    ax.set(xlim=(-2, 102), ylim=(-2, 102), xticks=graduations, yticks=graduations, xlabel="Probabilité annoncée de MJO active (%)",
+           ylabel="Fréquence observée (%)", aspect="equal")
+    ax.grid(color=TRAIT, lw=0.6)
+    ax.set_axisbelow(True)
+    ax.tick_params(length=0, pad=6, labelsize=11)
+    ax.spines[["top", "right"]].set_visible(False)
+    ax.legend(loc="upper left", frameon=False, fontsize=12, handletextpad=0.3)
+    entete(fig, r, "Tests sur 91 et 257 prévisions passées, barres : intervalle à 90 %", "Des probabilités fiables", SOURCES_PREVISION)
+    return fig
+
+
 def prevu_observe(r, suivi, echeance=7, jours=40):
     """Amplitude observée et amplitude annoncée `echeance` jours plus tôt."""
     fig = plt.figure(figsize=(8, 4.8))
@@ -377,8 +400,8 @@ def creer_previsions(rmm, cep, gefs, p, titre, dossier=DOCS, cep46=None):
                  "probabilites": lambda: probabilites(rmm, p, titre)}, dossier)
 
 
-def creer_verification(rmm, t, suivi, dossier=DOCS):
-    enregistrer({"scores": lambda: scores(rmm, t), "prevu_observe": lambda: prevu_observe(rmm, suivi)}, dossier)
+def creer_verification(rmm, t, suivi, tests, dossier=DOCS):
+    enregistrer({"fiabilite": lambda: fiabilite(rmm, tests), "scores": lambda: scores(rmm, t), "prevu_observe": lambda: prevu_observe(rmm, suivi)}, dossier)
 
 
 def creer_regimes(rmm, reg, anomalie, lien, dossier=DOCS):

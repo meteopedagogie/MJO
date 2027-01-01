@@ -11,6 +11,7 @@ import calibrer
 import etat
 import graphiques
 import prevoir
+import publiees
 import regimes
 import verifier
 from calculer_rmm import DONNEES, lire_rmm
@@ -29,6 +30,7 @@ def section_previsions(rmm, maintenant, dossier):
     calibration = calibrer.charger()
     cep46 = prevoir.dernier("cep46", aujourdhui, prevoir.AGE_MAX_LONG)
     p = prevoir.combiner(cep, gefs, rmm, calibration, cep46)
+    publiees.archiver(p, aujourdhui)
     debuts = range(0, len(p), 7)
     semaines = [(1 - p[0]).iloc[i:i + 7].mean() for i in debuts]
     exacte, voisine = ([0.84, 0.63, 0.43, 0.35], [1.0, 0.98, 0.88, 0.78]) if cep46 else ([0.84, 0.63, 0.42], [1.0, 0.98, 0.80])
@@ -105,13 +107,28 @@ def section_verification(rmm, dossier):
     if suivi.empty:
         return ""
     t = pd.read_csv(DONNEES / "scores_previsions.csv")
-    graphiques.creer_verification(rmm, t, suivi, dossier)
+    graphiques.creer_verification(rmm, t, suivi, pd.read_csv(DONNEES / "fiabilite_tests.csv"), dossier)
+    combinee = "\n".join(f"<tr><td>Semaine {l.semaine}</td><td>{nombre(l.note)}</td><td>{nombre(l.habituelle)}</td><td>{nombre(l.climatologie)}</td></tr>"
+                         for l in publiees.bilan(publiees.noter(rmm)).itertuples())
     lignes = "\n".join(
         f"<tr><td>{l.echeance} jours</td><td>{verifier.NOMS[l.modele]}</td><td>{nombre(l.erreur)}</td><td>{nombre(l.habituelle)}</td></tr>"
         for l in verifier.bilan(suivi).itertuples())
     v = f"{rmm.index[-1]:%Y%m%d}"
     return f"""<section>
-<h2>Vérification des prévisions</h2>
+<h2>Notre prévision est-elle fiable ?</h2>
+<a href="fiabilite.png"><img src="fiabilite.png?{v}" width="1200" height="1400" alt="Probabilité annoncée de MJO active comparée à la fréquence observée : les points suivent la diagonale."></a>
+<p class="discret">Quand nous annonçons 50 %, la MJO doit être active environ une fois sur deux. C’est le cas dans les tests, à deux comme à quatre semaines.</p>
+<div class="tableau"><table>
+<thead><tr><th>Échéance</th><th>Note récente</th><th>Habituelle</th><th>Sans prévision</th></tr></thead>
+<tbody>
+{combinee}
+</tbody>
+</table></div>
+<p class="discret">Note des probabilités publiées : 0 est parfait, plus elle est petite, mieux c’est. Note récente : jours vérifiés depuis 60 jours au plus. Les prévisions d’avant le 1er janvier 2027 sont reconstituées avec les données de l’époque.
+« Sans prévision » : se fier à la seule fréquence habituelle de chaque phase.</p>
+</section>
+<section>
+<h2>Vérification de chaque modèle</h2>
 <a href="prevu_observe.png"><img src="prevu_observe.png?{v}" width="1600" height="960" alt="Amplitude de la MJO observée, et amplitude annoncée 7 jours plus tôt par les modèles européen et américain."></a>
 <div class="tableau"><table>
 <thead><tr><th>Échéance</th><th>Modèle</th><th>Erreur récente</th><th>Habituelle</th></tr></thead>
@@ -262,7 +279,9 @@ def main():
         "genere_le": f"{maintenant:%Y-%m-%dT%H:%MZ}",
         "observation": {"date": f"{r.index[-1]:%Y-%m-%d}", "titre": etat.titre(d.rmm1, d.rmm2, int(d.phase), d.amplitude), "phase": int(d.phase),
                         "amplitude": round(float(d.amplitude), 2), "signal": etat.signal(d.amplitude), "provisoire": bool(d.provisoire)},
-        "prevision": donnees_prevision, "regime_europe": donnees_regime, "effet_mjo_sur_europe": effets,
+        "prevision": donnees_prevision,
+        "notes_prevision": {"mesure": "score de Brier sur 9 catégories (MJO faible ou phase 1 à 8) ; 0 = parfait ; 60 derniers jours au plus",
+                            "semaines": publiees.bilan(publiees.noter(r)).round(3).to_dict("records")}, "regime_europe": donnees_regime, "effet_mjo_sur_europe": effets,
         "sources": ["CEPMMT", "NOAA", "ERA5 (Copernicus)", "calage sur le RMM du Bureau of Meteorology"],
     }
     (PAGE.parent / "synthese.json").write_text(json.dumps(synthese, ensure_ascii=False, indent=1), encoding="utf-8")

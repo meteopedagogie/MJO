@@ -34,6 +34,8 @@ Mémoire du projet entre les sessions. Note de cadrage : https://claude.ai/artif
 - Rejeux (1er janvier 2027, `src/rejeux.py`, `src/rejeux_s2s.py`, branche `donnees-rejeux`) : GEFS hebdomadaire 2000-2025 (1267 cas), CEPMMT 400 cas sur 2006-2025 (20 dates sur 26). Corrélation au moins 0,5 jusqu'à 33 jours (CEPMMT) et 25 jours (GEFS).
 - Corrections saisonnières (moyenne et deux harmoniques, `src/apprendre_longue.py`) : GEFS appris sur les prévisions réelles 2020-2025. Sur les 91 cas récents, semaine 2 : 0,805 à 0,822 (gain sûr) ; semaines 3 et 4 : gain probable.
 - Semaines 3 et 4 : CEPMMT à 46 jours (`src/s2s.py`, base S2S, 2 jours de retard, clé `CDSAPI_KEY`) combiné au GEFS. Simulation des conditions réelles sur 257 cas, validation croisée par année : corrélation 0,634 à 0,725 (semaine 3) et 0,508 à 0,607 (semaine 4) ; Brier sur 9 catégories 0,723 à 0,689 et 0,792 à 0,764 (climatologie 0,819 et 0,842). D'où quatre semaines publiées ; sans ce calcul, retour à trois. Raccord adouci sur les jours 16 à 18 : choix de présentation, non testé.
+- Prévision publiée (`src/publiees.py`) : archivée et notée chaque jour (Brier sur 9 catégories) depuis le 1er janvier 2027 ; du 24 novembre au 31 décembre 2026, reconstituée avec la calibration de référence. Probabilités fiables dans les tests (`data/fiabilite_tests.csv`) : annoncé 49 %, arrivé 51 % (semaines 1-2) ; annoncé 53 %, arrivé 52 % (semaines 3-4).
+- À faire quand assez de semaines 3 et 4 auront été vérifiées (quelques mois) : réajuster leur calibration chaque jour, comme celle des semaines 1 et 2.
 - La base S2S exige une requête à la fois ; la clé est partagée avec le dépôt Stratosphere. Le Canada (ECCC) reste à tester : file pleine le 1er janvier 2027.
 
 ## Paliers (réorganisés le 30 décembre 2026)
