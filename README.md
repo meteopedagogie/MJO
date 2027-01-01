@@ -11,10 +11,10 @@ Suivi quotidien de l'oscillation de Madden-Julian, par Météo Pédagogie ([@Met
 
 **[Tous les graphiques et le détail](https://meteopedagogie.github.io/MJO/)**
 
-<a href="https://meteopedagogie.github.io/MJO/"><img src="https://meteopedagogie.github.io/MJO/diagramme_phase.png?20270101T1435Z" width="49%" alt="Diagramme de phase de la MJO : MJO peu active"></a>
-<a href="https://meteopedagogie.github.io/MJO/"><img src="https://meteopedagogie.github.io/MJO/prevision.png?20270101T1435Z" width="49%" alt="Trajectoires prévues : MJO prévue faible, puis incertaine"></a>
+<a href="https://meteopedagogie.github.io/MJO/"><img src="https://meteopedagogie.github.io/MJO/diagramme_phase.png?20270101T1437Z" width="49%" alt="Diagramme de phase de la MJO : MJO peu active"></a>
+<a href="https://meteopedagogie.github.io/MJO/"><img src="https://meteopedagogie.github.io/MJO/prevision.png?20270101T1437Z" width="49%" alt="Trajectoires prévues : MJO prévue faible, puis incertaine"></a>
 
-<a href="https://meteopedagogie.github.io/MJO/"><img src="https://meteopedagogie.github.io/MJO/regime.png?20270101T1435Z" width="100%" alt="Régime de temps en Europe"></a>
+<a href="https://meteopedagogie.github.io/MJO/"><img src="https://meteopedagogie.github.io/MJO/regime.png?20270101T1437Z" width="100%" alt="Régime de temps en Europe"></a>
 <!-- /situation -->
 
 ## Fonctionnement

@@ -2,7 +2,7 @@
  "indice": "MJO",
  "auteur": "Météo Pédagogie (@MeteoPedagogie)",
  "page": "https://meteopedagogie.github.io/MJO/",
- "genere_le": "2027-01-01T14:27Z",
+ "genere_le": "2027-01-01T14:37Z",
  "observation": {
   "date": "2026-12-31",
   "titre": "MJO peu active",
@@ -545,6 +545,32 @@
    ],
    "remarque": "Par semaine, tests sur des prévisions passées : 91 pour les semaines 1 et 2, 257 au-delà. Semaines 3 et 4 : tendance seulement."
   }
+ },
+ "notes_prevision": {
+  "mesure": "score de Brier sur 9 catégories (MJO faible ou phase 1 à 8) ; 0 = parfait ; 60 derniers jours au plus",
+  "semaines": [
+   {
+    "semaine": 1,
+    "cas": 245,
+    "note": 0.089,
+    "climatologie": 0.829,
+    "habituelle": 0.232
+   },
+   {
+    "semaine": 2,
+    "cas": 196,
+    "note": 0.372,
+    "climatologie": 0.78,
+    "habituelle": 0.478
+   },
+   {
+    "semaine": 3,
+    "cas": 147,
+    "note": 0.356,
+    "climatologie": 0.696,
+    "habituelle": 0.689
+   }
+  ]
  },
  "regime_europe": {
   "date": "2026-12-31",
