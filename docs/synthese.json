@@ -2,7 +2,7 @@
  "indice": "MJO",
  "auteur": "Météo Pédagogie (@MeteoPedagogie)",
  "page": "https://meteopedagogie.github.io/MJO/",
- "genere_le": "2027-01-01T14:25Z",
+ "genere_le": "2027-01-01T14:27Z",
  "observation": {
   "date": "2026-12-31",
   "titre": "MJO peu active",
@@ -292,7 +292,7 @@
    {
     "date": "2027-01-14",
     "rmm1": -0.31,
-    "rmm2": -0.31,
+    "rmm2": -0.3,
     "mjo_faible": 0.72,
     "phases": {
      "1": 0.09,
