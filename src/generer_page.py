@@ -61,7 +61,7 @@ def section_previsions(rmm, maintenant, dossier):
 </tbody>
 </table>
 <a href="prevision.png"><img src="prevision.png?{v}" width="1200" height="1420" alt="Trajectoires prévues de la MJO par les modèles européen et américain. {titre}."></a>
-<a href="probabilites.png"><img src="probabilites.png?{v}" width="1600" height="1120" alt="Probabilité quotidienne de chaque phase de la MJO et d’une MJO faible."></a>
+<a href="probabilites.png"><img src="probabilites.png?{v}" width="1600" height="1120" alt="Probabilité quotidienne d’une MJO active, puis de chacune des huit phases."></a>
 <p class="discret">Prévisions initialisées le {date_fr(cep[0], False)} (CEPMMT, 50 scénarios) et le {date_fr(gefs[0], False)} (NOAA, 31 scénarios){f", puis le {date_fr(cep46[0], False)} (CEPMMT à 46 jours, 100 scénarios, en pointillés)" if cep46 else ""}.
 Les modèles sont recalés et pondérés d’après {calibration["exemples"]} prévisions passées, et ce réglage est revu chaque jour.
 Lors des tests, la phase d’une MJO active était exacte, semaine par semaine, {pourcents(exacte)} du temps ; à une phase près : {pourcents(voisine)}.

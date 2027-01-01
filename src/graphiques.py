@@ -224,21 +224,21 @@ def diagramme_prevision(r, cep, gefs, titre, cep46=None, horizon_gefs=21):
 
 
 def probabilites(r, p, titre):
-    """Probabilité de chaque phase, jour par jour, et de MJO faible."""
+    """Probabilité de MJO active, jour par jour, puis détail par phase (la somme des phases donne la première ligne)."""
     fig = plt.figure(figsize=(8, 5.6))
     ax = fig.add_axes([0.13, 0.2, 0.84, 0.66])
-    ordre = [*range(1, 9), 0]
-    v = p[ordre].to_numpy().T * 100
+    v = np.vstack([1 - p[0], p[list(range(1, 9))].to_numpy().T]) * 100
     teintes = matplotlib.colors.LinearSegmentedColormap.from_list("p", ["#ffffff", "#9cc6d4", ACCENT, "#06374a"])
-    y = np.r_[np.arange(8), 8.35]
+    y = np.r_[0, np.arange(8) + 1.35]
     for i in range(9):
         for k in range(v.shape[1]):
             ax.add_patch(plt.Rectangle((k + 0.03, y[i] + 0.04), 0.94, 0.92, facecolor=teintes(v[i, k] / 100), edgecolor=TRAIT, lw=0.5))
-            if round(v[i, k]) >= 10:
+            if i == 0 or round(v[i, k]) >= 10:
                 ax.text(k + 0.5, y[i] + 0.5, f"{v[i, k]:.0f}", ha="center", va="center", fontsize=10,
-                        color="white" if v[i, k] > 56 else ENCRE)
+                        color="white" if v[i, k] > 50 else ENCRE)
     ax.set(xlim=(0, v.shape[1]), ylim=(9.4, 0))
-    ax.set_yticks(y + 0.5, [f"Phase {q}" for q in range(1, 9)] + ["MJO faible"], color=ENCRE)
+    ax.set_yticks(y + 0.5, ["MJO active"] + [f"Phase {q}" for q in range(1, 9)], color=ENCRE)
+    ax.get_yticklabels()[0].set_fontweight("bold")
     ax.set_xticks(np.arange(v.shape[1]) + 0.5,
                   [etat.date_courte(j).replace(" ", "\n") if k == 0 or j.day == 1 else str(j.day) for k, j in enumerate(p.index)])
     ax.tick_params(length=0, pad=5, labelsize=11)
