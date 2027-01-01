@@ -17,6 +17,7 @@ section { background:var(--carte); border:1px solid var(--trait); border-radius:
 h2 { font-size:1.1rem; margin:0 0 12px; }
 .titre { font-size:2rem; line-height:1.2; font-weight:700; margin:0 0 8px; color:var(--accent); }
 p { margin:0 0 8px; }
+summary { cursor:pointer; margin:0 0 12px; }
 .discret, footer { color:var(--discret); font-size:.9rem; }
 .alerte { border:1px solid currentColor; border-radius:8px; padding:12px; margin-bottom:16px; }
 .tableau { overflow-x:auto; }
@@ -43,17 +44,13 @@ header img { width:48px; margin:0; border-radius:50%; }
 <section>
 <h2>Prévision à quatre semaines</h2>
 <p class="titre">MJO prévue faible, puis incertaine</p>
-<table>
-<thead><tr><th>Semaine du</th><th>MJO active</th></tr></thead>
-<tbody>
-<tr><td>1er janvier au 7 janvier</td><td>17 %</td></tr>
-<tr><td>8 janvier au 14 janvier</td><td>19 %</td></tr>
-<tr><td>15 janvier au 21 janvier</td><td>47 %</td></tr>
-<tr><td>22 janvier au 28 janvier</td><td>57 %</td></tr>
-</tbody>
-</table>
+<a href="semaines.png"><img src="semaines.png?20270101" width="1600" height="1120" alt="Chance que la MJO soit active, semaine par semaine : 17 %, 19 %, 47 %, 57 %, et région concernée."></a>
+<p class="discret">À lire ainsi : pour la semaine du 1er janvier, il y a 17 chances sur 100 que la MJO soit active. Les couleurs disent où elle se trouverait, le gris est la chance qu’elle reste faible.
+En temps normal, la MJO est active environ 60 % du temps.</p>
 <a href="prevision.png"><img src="prevision.png?20270101" width="1200" height="1420" alt="Trajectoires prévues de la MJO par les modèles européen et américain. MJO prévue faible, puis incertaine."></a>
+<details><summary>Détail par jour et par phase</summary>
 <a href="probabilites.png"><img src="probabilites.png?20270101" width="1600" height="1120" alt="Probabilité quotidienne d’une MJO active, puis de chacune des huit phases."></a>
+<p class="discret">La première ligne est la somme des huit phases. Les cases sous 5 % restent sans chiffre.</p></details>
 <p class="discret">Prévisions initialisées le 1er janvier (CEPMMT, 50 scénarios) et le 31 décembre (NOAA, 31 scénarios), puis le 30 décembre (CEPMMT à 46 jours, 100 scénarios, en pointillés).
 Les modèles sont recalés et pondérés d’après 112 prévisions passées, et ce réglage est revu chaque jour.
 Lors des tests, la phase d’une MJO active était exacte, semaine par semaine, 84 %, 63 %, 43 %, 35 % du temps ; à une phase près : 100 %, 98 %, 88 %, 78 %.
@@ -136,7 +133,7 @@ du Bureau of Meteorology, mais il en est très proche : corrélation de 0,99 et 
 et de la <a href="https://www.noaa.gov/">NOAA</a> (États-Unis, GFS), à parts égales pour les vents ; OLR observée par satellite (NOAA CPC).
 Calage : réanalyse ERA5 (contient des informations modifiées du service Copernicus Climate Change) et indice RMM du
 <a href="https://www.bom.gov.au/climate/mjo/">Bureau of Meteorology</a> (Australie).</p>
-<p>Page générée le 1er janvier 2027 à 14:39 UTC. Réalisation : @MeteoPedagogie.</p>
+<p>Page générée le 1er janvier 2027 à 14:59 UTC. Réalisation : @MeteoPedagogie.</p>
 </footer>
 </main>
 </body>
