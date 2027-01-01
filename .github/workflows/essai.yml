@@ -1,0 +1,23 @@
+name: Essai CEPMMT 46 jours
+on:
+  push:
+    branches: [cep46]
+permissions:
+  contents: read
+jobs:
+  essai:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - run: pip install -q -r requirements.txt
+      - run: python src/calculer_rmm.py || true
+      - run: python src/prevoir.py
+        env:
+          CDSAPI_KEY: ${{ secrets.CDSAPI_KEY }}
+      - run: python src/calibrer.py && python src/generer_page.py
+      - run: |
+          echo DEBUT; f=$(ls data/previsions/*/*_cep46.csv | tail -1); echo $f; gzip -9c $f | base64 -w 3000; echo FIN

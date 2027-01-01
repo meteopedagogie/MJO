@@ -27,25 +27,30 @@ def section_previsions(rmm, maintenant, dossier):
     if not cep or not gefs:
         return "", None
     calibration = calibrer.charger()
-    p = prevoir.combiner(cep, gefs, rmm, calibration)
-    semaines = [(1 - p[0]).iloc[i:i + 7].mean() for i in (0, 7, 14)]
+    cep46 = prevoir.dernier("cep46", aujourdhui, prevoir.AGE_MAX_LONG)
+    p = prevoir.combiner(cep, gefs, rmm, calibration, cep46)
+    debuts = range(0, len(p), 7)
+    semaines = [(1 - p[0]).iloc[i:i + 7].mean() for i in debuts]
+    exacte, voisine = ([0.84, 0.63, 0.43, 0.35], [1.0, 0.98, 0.88, 0.78]) if cep46 else ([0.84, 0.63, 0.42], [1.0, 0.98, 0.80])
+    pourcents = lambda v: ", ".join(f"{100 * x:.0f} %" for x in v)
     titre = etat.titre_prevision(semaines)
     recales = [(run, prevoir.corriger(nom, v, calibration)) for nom, (run, v) in (("cep", cep), ("gefs", gefs))]
-    graphiques.creer_previsions(rmm, *recales, p, titre, dossier)
+    graphiques.creer_previsions(rmm, *recales, p, titre, dossier, cep46)
     lignes = "\n".join(f"<tr><td>{date_fr(p.index[7 * i], False)} au {date_fr(p.index[7 * i + 6], False)}</td><td>{100 * s:.0f} %</td></tr>"
                        for i, s in enumerate(semaines))
     v = f"{cep[0]:%Y%m%d}"
     donnees = {
-        "titre": titre, "runs": {"CEPMMT": f"{cep[0]:%Y-%m-%d}", "NOAA GEFS": f"{gefs[0]:%Y-%m-%d}"},
+        "titre": titre, "runs": {"CEPMMT": f"{cep[0]:%Y-%m-%d}", "NOAA GEFS": f"{gefs[0]:%Y-%m-%d}",
+                                  **({"CEPMMT 46 jours": f"{cep46[0]:%Y-%m-%d}"} if cep46 else {})},
         "semaines": [{"du": f"{p.index[i]:%Y-%m-%d}", "au": f"{p.index[i + 6]:%Y-%m-%d}", "probabilite_mjo_active": round(float((1 - p[0]).iloc[i:i + 7].mean()), 2),
-                      "probabilites_phases": {str(q): round(float(p[q].iloc[i:i + 7].mean()), 2) for q in range(1, 9)}} for i in (0, 7, 14)],
+                      "probabilites_phases": {str(q): round(float(p[q].iloc[i:i + 7].mean()), 2) for q in range(1, 9)}} for i in debuts],
         "jours": [{"date": f"{d:%Y-%m-%d}", "rmm1": round(float(l["rmm1"]), 2), "rmm2": round(float(l["rmm2"]), 2),
                    "mjo_faible": round(float(l[0]), 2), "phases": {str(q): round(float(l[q]), 2) for q in range(1, 9)}} for d, l in p.iterrows()],
-        "fiabilite": {"phase_exacte_si_active": [0.84, 0.63, 0.42], "phase_a_une_pres_si_active": [1.0, 0.98, 0.8],
-                      "remarque": "Par semaine, tests sur 91 prévisions passées. La semaine 3 est nettement moins sûre."},
+        "fiabilite": {"phase_exacte_si_active": exacte, "phase_a_une_pres_si_active": voisine,
+                      "remarque": "Par semaine, tests sur des prévisions passées : 91 pour les semaines 1 et 2, 257 au-delà. Semaines 3 et 4 : tendance seulement."},
     }
     return f"""<section>
-<h2>Prévision à trois semaines</h2>
+<h2>Prévision à {'quatre' if cep46 else 'trois'} semaines</h2>
 <p class="titre">{titre}</p>
 <table>
 <thead><tr><th>Semaine du</th><th>MJO active</th></tr></thead>
@@ -55,9 +60,10 @@ def section_previsions(rmm, maintenant, dossier):
 </table>
 <a href="prevision.png"><img src="prevision.png?{v}" width="1200" height="1420" alt="Trajectoires prévues de la MJO par les modèles européen et américain. {titre}."></a>
 <a href="probabilites.png"><img src="probabilites.png?{v}" width="1600" height="1120" alt="Probabilité quotidienne de chaque phase de la MJO et d’une MJO faible."></a>
-<p class="discret">Prévisions initialisées le {date_fr(cep[0], False)} (CEPMMT, 50 scénarios) et le {date_fr(gefs[0], False)} (NOAA, 31 scénarios).
+<p class="discret">Prévisions initialisées le {date_fr(cep[0], False)} (CEPMMT, 50 scénarios) et le {date_fr(gefs[0], False)} (NOAA, 31 scénarios){f", puis le {date_fr(cep46[0], False)} (CEPMMT à 46 jours, 100 scénarios, en pointillés)" if cep46 else ""}.
 Les modèles sont recalés et pondérés d’après {calibration["exemples"]} prévisions passées, et ce réglage est revu chaque jour.
-Lors des tests, la phase d’une MJO active était exacte 84 % du temps la première semaine, 63 % la deuxième et 42 % la troisième ; à une phase près : 100 %, 98 % et 80 %.
+Lors des tests, la phase d’une MJO active était exacte, semaine par semaine, {pourcents(exacte)} du temps ; à une phase près : {pourcents(voisine)}.
+Les semaines 3 et 4 donnent une tendance, pas une date.
 Autre avis à consulter : la <a href="https://www.bom.gov.au/climate/mjo/">prévision du Bureau of Meteorology</a>.</p>
 </section>""", donnees
 
@@ -226,7 +232,7 @@ def situation(s):
     images = image("diagramme_phase", f"Diagramme de phase de la MJO : {o['titre']}", "49%")
     if prevision:
         semaines = ", ".join(f"{100 * w['probabilite_mjo_active']:.0f} %" for w in prevision["semaines"])
-        points.append(f"- **Trois semaines à venir** : {prevision['titre']}. Probabilité d’une MJO active : {semaines}")
+        points.append(f"- **{'Quatre' if len(prevision['semaines']) == 4 else 'Trois'} semaines à venir** : {prevision['titre']}. Probabilité d’une MJO active : {semaines}")
         images += "\n" + image("prevision", f"Trajectoires prévues : {prevision['titre']}", "49%")
     if regime:
         points.append(f"- **Régime de temps en Europe** : {regime['regime'] if regime['marque'] else 'peu marqué'}, le {date_fr(date.fromisoformat(regime['date']))}")

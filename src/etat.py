@@ -85,6 +85,7 @@ def titre_prevision(probabilites):
     for p in probabilites:
         if not suite or suite[-1] != avis(p):
             suite.append(avis(p))
+    suite = suite[:3]
     if suite == ["incertaine"]:
         return "Évolution incertaine de la MJO"
     return ("MJO prévue " if len(suite) < 3 else "MJO ") + ", puis ".join(suite)

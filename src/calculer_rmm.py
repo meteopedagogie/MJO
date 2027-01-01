@@ -7,6 +7,7 @@ Si une source est indisponible, les fichiers existants sont conservés et le cod
 """
 import sys
 import tempfile
+import time
 import urllib.request
 from pathlib import Path
 
@@ -52,7 +53,14 @@ def nouvelle_olr(ancienne):
     debut = ancienne.index[-1] - pd.Timedelta(days=JOURS_REVISES)
     with tempfile.TemporaryDirectory() as dossier:  # fichier d'environ 450 Mo
         fichier = Path(dossier) / "olr.nc"
-        urllib.request.urlretrieve(OLR, fichier)
+        for attente in (60, 180, 300, None):  # le serveur répond parfois 504 le matin
+            try:
+                urllib.request.urlretrieve(OLR, fichier)
+                break
+            except OSError:
+                if attente is None:
+                    raise
+                time.sleep(attente)
         with xr.open_dataset(fichier) as d:
             champ = d["olr"].rename(lat="latitude", lon="longitude").sel(time=slice(debut, None))
             b = bande(champ).transpose("time", "longitude").load()

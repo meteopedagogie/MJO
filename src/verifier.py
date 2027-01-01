@@ -17,6 +17,8 @@ def comparer_archive(observe):
     lignes = []
     for f in sorted(ARCHIVE.glob("*/*.csv")):
         date, nom = re.fullmatch(r"(\d{4}-\d\d-\d\d)_(\w+)", f.stem).groups()
+        if nom not in NOMS:
+            continue
         run = pd.Timestamp(date)
         v = lire(nom, run)
         for k, jour in enumerate(pd.date_range(run, periods=v.shape[1])):
