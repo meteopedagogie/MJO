@@ -9,12 +9,41 @@ Suivi quotidien de l'oscillation de Madden-Julian, par Météo Pédagogie ([@Met
 - **Quatre semaines à venir** : MJO prévue faible, puis incertaine. Probabilité d’une MJO active : 17 %, 19 %, 47 %, 57 %
 - **Régime de temps en Europe** : NAO−, le 31 décembre 2026
 
-**[Tous les graphiques et le détail](https://meteopedagogie.github.io/MJO/)**
+**[La page complète, avec les explications](https://meteopedagogie.github.io/MJO/)**
 
-<a href="https://meteopedagogie.github.io/MJO/"><img src="https://meteopedagogie.github.io/MJO/diagramme_phase.png?20270101T1459Z" width="49%" alt="Diagramme de phase de la MJO : MJO peu active"></a>
-<a href="https://meteopedagogie.github.io/MJO/"><img src="https://meteopedagogie.github.io/MJO/prevision.png?20270101T1459Z" width="49%" alt="Trajectoires prévues : MJO prévue faible, puis incertaine"></a>
+**[Les fichiers des graphiques](https://github.com/meteopedagogie/MJO/tree/graphiques)**
 
-<a href="https://meteopedagogie.github.io/MJO/"><img src="https://meteopedagogie.github.io/MJO/regime.png?20270101T1459Z" width="100%" alt="Régime de temps en Europe"></a>
+### Prévision à quatre semaines
+
+<a href="https://github.com/meteopedagogie/MJO/blob/graphiques/semaines.png"><img src="https://raw.githubusercontent.com/meteopedagogie/MJO/graphiques/semaines.png?20270101T1839Z" width="700" alt="Chance que la MJO soit active, semaine par semaine : 17 %, 19 %, 47 %, 57 %, et région concernée."></a>
+
+<a href="https://github.com/meteopedagogie/MJO/blob/graphiques/prevision.png"><img src="https://raw.githubusercontent.com/meteopedagogie/MJO/graphiques/prevision.png?20270101T1839Z" width="700" alt="Trajectoires prévues de la MJO par les modèles européen et américain. MJO prévue faible, puis incertaine."></a>
+
+<a href="https://github.com/meteopedagogie/MJO/blob/graphiques/probabilites.png"><img src="https://raw.githubusercontent.com/meteopedagogie/MJO/graphiques/probabilites.png?20270101T1839Z" width="700" alt="Probabilité quotidienne d’une MJO active, puis de chacune des huit phases."></a>
+
+### Régimes de temps en Europe (novembre à mars)
+
+<a href="https://github.com/meteopedagogie/MJO/blob/graphiques/regime.png"><img src="https://raw.githubusercontent.com/meteopedagogie/MJO/graphiques/regime.png?20270101T1839Z" width="700" alt="Carte des anomalies d’altitude à 500 hPa sur l’Atlantique et l’Europe, et régimes des 40 derniers jours."></a>
+
+<a href="https://github.com/meteopedagogie/MJO/blob/graphiques/lien_mjo_regimes.png"><img src="https://raw.githubusercontent.com/meteopedagogie/MJO/graphiques/lien_mjo_regimes.png?20270101T1839Z" width="700" alt="Écart de fréquence des quatre régimes de temps 10 à 14 jours après chaque phase de la MJO."></a>
+
+### Diagramme de phase, 40 derniers jours
+
+<a href="https://github.com/meteopedagogie/MJO/blob/graphiques/diagramme_phase.png"><img src="https://raw.githubusercontent.com/meteopedagogie/MJO/graphiques/diagramme_phase.png?20270101T1839Z" width="700" alt="Trajectoire de la MJO dans le diagramme de phase du RMM. MJO peu active le 31 décembre 2026, amplitude 0,73."></a>
+
+### Amplitude et phase
+
+<a href="https://github.com/meteopedagogie/MJO/blob/graphiques/amplitude.png"><img src="https://raw.githubusercontent.com/meteopedagogie/MJO/graphiques/amplitude.png?20270101T1839Z" width="700" alt="Amplitude quotidienne de la MJO sur 40 jours, avec le seuil d’activité de 1 et la phase des jours actifs."></a>
+
+### Notre prévision est-elle fiable ?
+
+<a href="https://github.com/meteopedagogie/MJO/blob/graphiques/fiabilite.png"><img src="https://raw.githubusercontent.com/meteopedagogie/MJO/graphiques/fiabilite.png?20270101T1839Z" width="700" alt="Probabilité annoncée de MJO active comparée à la fréquence observée : les points suivent la diagonale."></a>
+
+### Vérification de chaque modèle
+
+<a href="https://github.com/meteopedagogie/MJO/blob/graphiques/prevu_observe.png"><img src="https://raw.githubusercontent.com/meteopedagogie/MJO/graphiques/prevu_observe.png?20270101T1839Z" width="700" alt="Amplitude de la MJO observée, et amplitude annoncée 7 jours plus tôt par les modèles européen et américain."></a>
+
+<a href="https://github.com/meteopedagogie/MJO/blob/graphiques/scores.png"><img src="https://raw.githubusercontent.com/meteopedagogie/MJO/graphiques/scores.png?20270101T1839Z" width="700" alt="Corrélation entre prévisions et observations selon l’échéance, pour les modèles européen et américain."></a>
 <!-- /situation -->
 
 ## Fonctionnement
