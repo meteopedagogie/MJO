@@ -17,7 +17,7 @@ permissions:
 jobs:
   donnees:
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 75
     permissions:
       contents: write
     outputs:
@@ -41,6 +41,8 @@ jobs:
         id: previsions
         continue-on-error: true
         run: python src/prevoir.py
+        env:
+          CDSAPI_KEY: ${{ secrets.CDSAPI_KEY }}
       - name: Réajuster la calibration
         run: python src/calibrer.py
       - name: Classer le régime de temps

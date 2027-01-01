@@ -12,6 +12,7 @@ import pandas as pd
 import etat
 import regimes
 import z500
+from prevoir import RACCORD
 from signature import signer
 
 DOCS = Path(__file__).resolve().parent.parent / "docs"
@@ -172,8 +173,8 @@ def amplitude(r):
     return fig
 
 
-def diagramme_prevision(r, cep, gefs, titre, horizon_gefs=21):
-    """Observations récentes, puis moyenne et scénarios de chaque modèle."""
+def diagramme_prevision(r, cep, gefs, titre, cep46=None, horizon_gefs=21):
+    """Observations récentes, puis moyenne et scénarios de chaque modèle ; pointillés : CEPMMT à 46 jours."""
     fig = plt.figure(figsize=(6, 7.1))
     ax = fig.add_axes([0.1, 0.12, 0.8, 0.8 * 6 / 7.1])
     passe, dernier = r.tail(15), r.index[-1]
@@ -196,18 +197,29 @@ def diagramme_prevision(r, cep, gefs, titre, horizon_gefs=21):
         ax.plot(m[:, 0], m[:, 1], color=couleur, lw=2.6, zorder=4.1, label=nom)
         ax.scatter(m[3::3, 0], m[3::3, 1], s=24, color=couleur, zorder=5)
         courbes.append((m[:, 0], m[:, 1]))
+    if cep46:
+        v, jours = suites[0][0], suites[0][1]
+        debut = (jours[-1] - cep46[0]).days + 1
+        suite = cep46[1][:, debut - 1:debut + horizon_gefs - len(jours)].mean(axis=0)
+        fondu = np.r_[1, RACCORD, np.zeros(len(suite))][:len(suite), None]
+        suite = suite + fondu * (v[:, -1].mean(axis=0) - suite[0])
+        ax.plot(suite[:, 0], suite[:, 1], color="white", lw=4.6, zorder=4)
+        ax.plot(suite[:, 0], suite[:, 1], color=EUROPE, lw=2.2, ls=(0, (1.5, 1.2)), zorder=4.1)
+        courbes.append((suite[:, 0], suite[:, 1]))
     ax.scatter(x0, y0, s=110, facecolor="white", edgecolor=ACCENT, linewidth=3, zorder=6)
     e = Etiquettes(ax, limite, numeros, courbes)
     e.dater(x0, y0, etat.date_courte(dernier), dernier=True, color=ACCENT)
     for v, jours, couleur, _ in suites:
-        m = v.mean(axis=0)
-        e.dater(*m[-1], etat.date_courte(jours[-1]), dernier=True, color=couleur)
+        fin, jour = v[:, -1].mean(axis=0), jours[-1]
+        if cep46 and couleur == EUROPE:
+            fin, jour = suite[-1], suites[1][1][-1]
+        e.dater(*fin, etat.date_courte(jour), dernier=True, color=couleur)
     m, jours = suites[0][0].mean(axis=0), suites[0][1]
     for i in range(2, len(m) - 2, 3):
         e.dater(*m[i], etat.date_courte(jours[i]) if i == 2 else str(jours[i].day), color=EUROPE)
     fig.legend(*ax.get_legend_handles_labels(), loc="center left", bbox_to_anchor=(0.025, 0.874), ncols=3, frameon=False,
                fontsize=11, handlelength=1.4, columnspacing=1.5, handletextpad=0.5)
-    entete(fig, r, f"Du {etat.date_fr(suites[0][1][0], False)} au {etat.date_fr(suites[1][1][-1])} : moyennes et scénarios", titre, SOURCES_PREVISION)
+    entete(fig, r, f"Du {etat.date_fr(suites[0][1][0], False)} au {etat.date_fr(suites[1][1][-1])}" + (" ; pointillés : après 15 jours" if cep46 else " : moyennes et scénarios"), titre, SOURCES_PREVISION)
     return fig
 
 
@@ -224,7 +236,7 @@ def probabilites(r, p, titre):
             ax.add_patch(plt.Rectangle((k + 0.03, y[i] + 0.04), 0.94, 0.92, facecolor=teintes(v[i, k] / 100), edgecolor=TRAIT, lw=0.5))
             if round(v[i, k]) >= 10:
                 ax.text(k + 0.5, y[i] + 0.5, f"{v[i, k]:.0f}", ha="center", va="center", fontsize=10,
-                        color="white" if v[i, k] > 45 else ENCRE)
+                        color="white" if v[i, k] > 56 else ENCRE)
     ax.set(xlim=(0, v.shape[1]), ylim=(9.4, 0))
     ax.set_yticks(y + 0.5, [f"Phase {q}" for q in range(1, 9)] + ["MJO faible"], color=ENCRE)
     ax.set_xticks(np.arange(v.shape[1]) + 0.5,
@@ -360,8 +372,8 @@ def creer(rmm, dossier=DOCS):
     enregistrer({"diagramme_phase": lambda: diagramme(r), "amplitude": lambda: amplitude(r)}, dossier)
 
 
-def creer_previsions(rmm, cep, gefs, p, titre, dossier=DOCS):
-    enregistrer({"prevision": lambda: diagramme_prevision(rmm, cep, gefs, titre),
+def creer_previsions(rmm, cep, gefs, p, titre, dossier=DOCS, cep46=None):
+    enregistrer({"prevision": lambda: diagramme_prevision(rmm, cep, gefs, titre, cep46),
                  "probabilites": lambda: probabilites(rmm, p, titre)}, dossier)
 
 

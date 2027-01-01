@@ -6,15 +6,15 @@ Suivi quotidien de l'oscillation de Madden-Julian, par Météo Pédagogie ([@Met
 
 <!-- situation -->
 - **Le 31 décembre 2026** : MJO peu active, amplitude 0,73 (active à partir de 1)
-- **Trois semaines à venir** : MJO prévue faible, puis incertaine. Probabilité d’une MJO active : 18 %, 20 %, 42 %
+- **Quatre semaines à venir** : MJO prévue faible, puis incertaine. Probabilité d’une MJO active : 17 %, 19 %, 47 %, 57 %
 - **Régime de temps en Europe** : NAO−, le 31 décembre 2026
 
 **[Tous les graphiques et le détail](https://meteopedagogie.github.io/MJO/)**
 
-<a href="https://meteopedagogie.github.io/MJO/"><img src="https://meteopedagogie.github.io/MJO/diagramme_phase.png?20270101T1108Z" width="49%" alt="Diagramme de phase de la MJO : MJO peu active"></a>
-<a href="https://meteopedagogie.github.io/MJO/"><img src="https://meteopedagogie.github.io/MJO/prevision.png?20270101T1108Z" width="49%" alt="Trajectoires prévues : MJO prévue faible, puis incertaine"></a>
+<a href="https://meteopedagogie.github.io/MJO/"><img src="https://meteopedagogie.github.io/MJO/diagramme_phase.png?20270101T1425Z" width="49%" alt="Diagramme de phase de la MJO : MJO peu active"></a>
+<a href="https://meteopedagogie.github.io/MJO/"><img src="https://meteopedagogie.github.io/MJO/prevision.png?20270101T1425Z" width="49%" alt="Trajectoires prévues : MJO prévue faible, puis incertaine"></a>
 
-<a href="https://meteopedagogie.github.io/MJO/"><img src="https://meteopedagogie.github.io/MJO/regime.png?20270101T1108Z" width="100%" alt="Régime de temps en Europe"></a>
+<a href="https://meteopedagogie.github.io/MJO/"><img src="https://meteopedagogie.github.io/MJO/regime.png?20270101T1425Z" width="100%" alt="Régime de temps en Europe"></a>
 <!-- /situation -->
 
 ## Fonctionnement
@@ -28,6 +28,7 @@ Chaque jour, GitHub Actions télécharge l'OLR observée (NOAA) et les analyses 
 - `src/extraire.py`, `src/historique.py` et `src/apprendre.py` : extraction de l'historique, apprentissage et test (occasionnels)
 - `src/graphiques.py` et `src/etat.py` : visuels et description en mots
 - `src/previsions.py` et `src/prevoir.py` : lecture des ensembles, prévision du RMM et archive (`data/previsions/`)
+- `src/s2s.py` : CEPMMT à 46 jours (base S2S) ; `src/rejeux.py`, `src/rejeux_s2s.py` et `src/apprendre_longue.py` : 20 ans de prévisions passées et calibration des semaines 3 et 4 (occasionnels)
 - `src/verifier.py` et `src/evaluer.py` : suivi quotidien et scores des prévisions passées
 - `src/calibrer.py` et `src/statistique.py` : calibration quotidienne et modèle statistique
 - `src/z500.py`, `src/regimes.py` et `src/apprendre_regimes.py` : régimes de temps en Europe et lien avec la MJO
