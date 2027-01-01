@@ -9,6 +9,7 @@ import pandas as pd
 
 import calibrer
 import etat
+from galerie import galerie
 import graphiques
 import prevoir
 import publiees
@@ -236,23 +237,18 @@ Calage : réanalyse ERA5 (contient des informations modifiées du service Copern
 
 
 def situation(s):
-    """Situation actuelle en Markdown, pour la page d'accueil du dépôt. Les images viennent du site ; le suffixe évite les copies périmées."""
+    """Situation actuelle en Markdown, pour la page d'accueil du dépôt. Les images viennent de la branche « graphiques » ; le suffixe évite les copies périmées."""
     site, v, o = s["page"], s["genere_le"].replace("-", "").replace(":", ""), s["observation"]
     prevision, regime = s["prevision"], s["regime_europe"]
 
-    def image(nom, texte, largeur):
-        return f'<a href="{site}"><img src="{site}{nom}.png?{v}" width="{largeur}" alt="{texte}"></a>'
-
     points = [f"- **Le {date_fr(date.fromisoformat(o['date']))}** : {o['titre']}, amplitude {nombre(o['amplitude'])} (active à partir de 1)"]
-    images = image("diagramme_phase", f"Diagramme de phase de la MJO : {o['titre']}", "49%")
     if prevision:
         semaines = ", ".join(f"{100 * w['probabilite_mjo_active']:.0f} %" for w in prevision["semaines"])
         points.append(f"- **{'Quatre' if len(prevision['semaines']) == 4 else 'Trois'} semaines à venir** : {prevision['titre']}. Probabilité d’une MJO active : {semaines}")
-        images += "\n" + image("prevision", f"Trajectoires prévues : {prevision['titre']}", "49%")
     if regime:
         points.append(f"- **Régime de temps en Europe** : {regime['regime'] if regime['marque'] else 'peu marqué'}, le {date_fr(date.fromisoformat(regime['date']))}")
-        images += "\n\n" + image("regime", "Régime de temps en Europe", "100%")
-    return "\n".join(points) + f"\n\n**[Tous les graphiques et le détail]({site})**\n\n{images}"
+    images = galerie(PAGE.read_text(encoding="utf-8"), PAGE.parent, v) if PAGE.exists() else ""
+    return "\n".join(points) + f"\n\n**[La page complète, avec les explications]({site})**\n\n{images}"
 
 
 def ecrire_readme(s, fichier=README):

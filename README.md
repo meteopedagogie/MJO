@@ -33,6 +33,7 @@ Chaque jour, GitHub Actions télécharge l'OLR observée (NOAA) et les analyses 
 - `src/verifier.py` et `src/evaluer.py` : suivi quotidien et scores des prévisions passées
 - `src/calibrer.py` et `src/statistique.py` : calibration quotidienne et modèle statistique
 - `src/z500.py`, `src/regimes.py` et `src/apprendre_regimes.py` : régimes de temps en Europe et lien avec la MJO
+- `src/galerie.py` : tous les graphiques sur cette page ; fichiers sur la branche `graphiques`, remplacée chaque jour
 - `src/generer_page.py` : page `docs/index.html`, synthèse `docs/synthese.json` et situation actuelle ci-dessus
 - `.github/workflows/quotidien.yml` : exécution quotidienne
 - `TODO.md` : décisions et prochaines étapes
