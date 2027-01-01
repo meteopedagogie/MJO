@@ -109,7 +109,8 @@ class TestRMM(unittest.TestCase):
         self.assertEqual(int(t[list(range(9))].iloc[2].idxmax()), 3)
         with tempfile.TemporaryDirectory() as dossier:
             graphiques.creer_previsions(observe, cep, gefs, t, etat.titre_prevision([0.7, 0.5, 0.3]), Path(dossier))
-            self.assertEqual(len(list(Path(dossier).glob("*.png"))), 2)
+            self.assertEqual(len(list(Path(dossier).glob("*.png"))), 3)
+        self.assertEqual(list(graphiques.arrondir(np.array([10.6, 10.6, 10.6]))), [11, 11, 10])
 
         # Avec le CEPMMT à 46 jours, parti deux jours plus tôt : quatre semaines
         cep46 = (run - pd.Timedelta(days=2), np.full((4, 35, 2), (0.1, -2.5)))
@@ -119,7 +120,7 @@ class TestRMM(unittest.TestCase):
         self.assertEqual(int(t[list(range(1, 9))].iloc[20].idxmax()), 3)
         with tempfile.TemporaryDirectory() as dossier:
             graphiques.creer_previsions(observe, cep, gefs, t, "Essai", Path(dossier), cep46)
-            self.assertEqual(len(list(Path(dossier).glob("*.png"))), 2)
+            self.assertEqual(len(list(Path(dossier).glob("*.png"))), 3)
 
     def test_calibration_retrouve_des_facteurs_connus(self):
         hasard, n = np.random.default_rng(1), 400

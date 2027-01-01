@@ -38,8 +38,6 @@ def section_previsions(rmm, maintenant, dossier):
     titre = etat.titre_prevision(semaines)
     recales = [(run, prevoir.corriger(nom, v, calibration)) for nom, (run, v) in (("cep", cep), ("gefs", gefs))]
     graphiques.creer_previsions(rmm, *recales, p, titre, dossier, cep46)
-    lignes = "\n".join(f"<tr><td>{date_fr(p.index[7 * i], False)} au {date_fr(p.index[7 * i + 6], False)}</td><td>{100 * s:.0f} %</td></tr>"
-                       for i, s in enumerate(semaines))
     v = f"{cep[0]:%Y%m%d}"
     donnees = {
         "titre": titre, "runs": {"CEPMMT": f"{cep[0]:%Y-%m-%d}", "NOAA GEFS": f"{gefs[0]:%Y-%m-%d}",
@@ -54,14 +52,13 @@ def section_previsions(rmm, maintenant, dossier):
     return f"""<section>
 <h2>Prévision à {'quatre' if cep46 else 'trois'} semaines</h2>
 <p class="titre">{titre}</p>
-<table>
-<thead><tr><th>Semaine du</th><th>MJO active</th></tr></thead>
-<tbody>
-{lignes}
-</tbody>
-</table>
+<a href="semaines.png"><img src="semaines.png?{v}" width="1600" height="1120" alt="Chance que la MJO soit active, semaine par semaine : {pourcents(semaines)}, et région concernée."></a>
+<p class="discret">À lire ainsi : pour la semaine du {date_fr(p.index[0], False)}, il y a {100 * semaines[0]:.0f} chances sur 100 que la MJO soit active. Les couleurs disent où elle se trouverait, le gris est la chance qu’elle reste faible.
+En temps normal, la MJO est active environ 60 % du temps.</p>
 <a href="prevision.png"><img src="prevision.png?{v}" width="1200" height="1420" alt="Trajectoires prévues de la MJO par les modèles européen et américain. {titre}."></a>
+<details><summary>Détail par jour et par phase</summary>
 <a href="probabilites.png"><img src="probabilites.png?{v}" width="1600" height="1120" alt="Probabilité quotidienne d’une MJO active, puis de chacune des huit phases."></a>
+<p class="discret">La première ligne est la somme des huit phases. Les cases sous 5 % restent sans chiffre.</p></details>
 <p class="discret">Prévisions initialisées le {date_fr(cep[0], False)} (CEPMMT, 50 scénarios) et le {date_fr(gefs[0], False)} (NOAA, 31 scénarios){f", puis le {date_fr(cep46[0], False)} (CEPMMT à 46 jours, 100 scénarios, en pointillés)" if cep46 else ""}.
 Les modèles sont recalés et pondérés d’après {calibration["exemples"]} prévisions passées, et ce réglage est revu chaque jour.
 Lors des tests, la phase d’une MJO active était exacte, semaine par semaine, {pourcents(exacte)} du temps ; à une phase près : {pourcents(voisine)}.
@@ -177,6 +174,7 @@ section {{ background:var(--carte); border:1px solid var(--trait); border-radius
 h2 {{ font-size:1.1rem; margin:0 0 12px; }}
 .titre {{ font-size:2rem; line-height:1.2; font-weight:700; margin:0 0 8px; color:var(--accent); }}
 p {{ margin:0 0 8px; }}
+summary {{ cursor:pointer; margin:0 0 12px; }}
 .discret, footer {{ color:var(--discret); font-size:.9rem; }}
 .alerte {{ border:1px solid currentColor; border-radius:8px; padding:12px; margin-bottom:16px; }}
 .tableau {{ overflow-x:auto; }}

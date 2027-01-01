@@ -223,6 +223,52 @@ def diagramme_prevision(r, cep, gefs, titre, cep46=None, horizon_gefs=21):
     return fig
 
 
+ZONES = (("Océan Indien", (2, 3), "#0b7a9c"), ("Indonésie", (4, 5), "#d98a10"), ("Pacifique ouest", (6, 7), "#8257c2"),
+         ("Amérique et Afrique", (8, 1), "#b8402a"))
+
+
+def arrondir(valeurs):
+    """Entiers dont la somme est celle des valeurs, arrondie : ce qui est écrit s'additionne exactement."""
+    bas = np.floor(valeurs).astype(int)
+    reste = int(round(float(np.sum(valeurs)))) - bas.sum()
+    bas[np.argsort(bas - valeurs)[:reste]] += 1
+    return bas
+
+
+def semaines(r, p, titre):
+    """Pour chaque semaine : chance que la MJO soit active et, en couleur, la région où elle le serait."""
+    fig = plt.figure(figsize=(8, 5.6))
+    ax = fig.add_axes([0.345, 0.16, 0.615, 0.53])
+    debuts = list(range(0, len(p), 7))
+    for n, i in enumerate(debuts):
+        q = p.iloc[i:i + 7].mean() * 100
+        parts, gauche = arrondir(np.array([q[a] + q[b] for _, (a, b), _ in ZONES])), 0
+        if (parts == 1).any():  # trop étroit pour porter son chiffre : réuni au plus grand, pour que le compte tombe juste
+            parts[parts.argmax()] += (parts == 1).sum() if parts.max() > 1 else 0
+            parts[parts == 1] = 0 if parts.max() > 1 else 1
+        ax.barh(n, 100, height=0.62, color="#e6ebef", zorder=1)
+        for v, (_, _, couleur) in zip(parts, ZONES):
+            ax.barh(n, v, left=gauche, height=0.62, color=couleur, edgecolor="white", linewidth=1.5, zorder=2)
+            if v >= 2:
+                ax.text(gauche + v / 2, n, str(v), ha="center", va="center", color=ENCRE if couleur == "#d98a10" else "white",
+                        fontsize=12 if v >= 4 else 9.5, weight="bold", zorder=3)
+            gauche += v
+        ax.text((gauche + 100) / 2, n, f"MJO faible : {100 - gauche}", ha="center", va="center", color=DISCRET, fontsize=12)
+        a, b = p.index[i], p.index[min(i + 6, len(p) - 1)]
+        dates = f"{'1er' if a.day == 1 else a.day} au {etat.date_courte(b)}" if a.month == b.month else f"{etat.date_courte(a)} au {etat.date_courte(b)}"
+        ax.text(-49.6, n, dates, va="center", fontsize=12)
+        ax.text(-4, n, f"{gauche} %", va="center", ha="right", fontsize=19, weight="bold")
+    ax.set(xlim=(0, 100), ylim=(len(debuts) - 0.5, -0.5))
+    ax.axis("off")
+    fig.text(0.315, 0.735, "MJO active", ha="right", va="center", fontsize=12, color=DISCRET)
+    fig.text(0.345, 0.735, "Où serait-elle ? (en %)", va="center", fontsize=12, color=DISCRET)
+    poignees = [plt.Rectangle((0, 0), 1, 1, color=c) for *_, c in ZONES]
+    fig.legend(poignees, [nom for nom, *_ in ZONES], loc="center left", bbox_to_anchor=(0.025, 0.81), ncols=4, frameon=False, fontsize=11.5,
+               handlelength=1, handleheight=1, columnspacing=1.6, handletextpad=0.5)
+    entete(fig, r, "Chance que la MJO soit active chaque semaine, et région concernée", titre, SOURCES_PREVISION)
+    return fig
+
+
 def probabilites(r, p, titre):
     """Probabilité de MJO active, jour par jour, puis détail par phase (la somme des phases donne la première ligne)."""
     fig = plt.figure(figsize=(8, 5.6))
@@ -233,7 +279,7 @@ def probabilites(r, p, titre):
     for i in range(9):
         for k in range(v.shape[1]):
             ax.add_patch(plt.Rectangle((k + 0.03, y[i] + 0.04), 0.94, 0.92, facecolor=teintes(v[i, k] / 100), edgecolor=TRAIT, lw=0.5))
-            if i == 0 or round(v[i, k]) >= 10:
+            if i == 0 or round(v[i, k]) >= 5:
                 ax.text(k + 0.5, y[i] + 0.5, f"{v[i, k]:.0f}", ha="center", va="center", fontsize=10,
                         color="white" if v[i, k] > 50 else ENCRE)
     ax.set(xlim=(0, v.shape[1]), ylim=(9.4, 0))
@@ -243,7 +289,7 @@ def probabilites(r, p, titre):
                   [etat.date_courte(j).replace(" ", "\n") if k == 0 or j.day == 1 else str(j.day) for k, j in enumerate(p.index)])
     ax.tick_params(length=0, pad=5, labelsize=11)
     ax.spines[:].set_visible(False)
-    entete(fig, r, "Probabilité en %, combinaison des modèles européen, américain et statistique", titre, SOURCES_PREVISION)
+    entete(fig, r, "Probabilité en % : la première ligne est la somme des huit phases", titre, SOURCES_PREVISION)
     return fig
 
 
@@ -397,6 +443,7 @@ def creer(rmm, dossier=DOCS):
 
 def creer_previsions(rmm, cep, gefs, p, titre, dossier=DOCS, cep46=None):
     enregistrer({"prevision": lambda: diagramme_prevision(rmm, cep, gefs, titre, cep46),
+                 "semaines": lambda: semaines(rmm, p, titre),
                  "probabilites": lambda: probabilites(rmm, p, titre)}, dossier)
 
 
